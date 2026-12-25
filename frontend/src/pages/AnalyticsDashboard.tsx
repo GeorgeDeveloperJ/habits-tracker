@@ -1,6 +1,7 @@
 import { translatePillarText } from '../i18n/messages';
 import { useLanguage } from '../i18n/useLanguage';
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Activity,
   ArrowRight,
@@ -37,7 +38,10 @@ import {
 export default function AnalyticsDashboard() {
   const { language, locale, t, formatPercent } = useLanguage();
   const { activeCycle, progress: currentProgress, loading, categories } = useHabits();
-  const [selectedCycleId, setSelectedCycleId] = useState<string>('current');
+  const [searchParams] = useSearchParams();
+  const [selectedCycleId, setSelectedCycleId] = useState<string>(
+    () => searchParams.get('cycle') || 'current'
+  );
   const [historicalState, setHistoricalState] = useState<{
     cycleId: string;
     data: CycleProgressResponse | null;
@@ -193,7 +197,11 @@ export default function AnalyticsDashboard() {
     );
   }
 
-  if (!displayedProgress && history && cycleHistory.length === 0 && !activeCycle) {
+  if (
+    !displayedProgress &&
+    !loadingCycle &&
+    ((history && cycleHistory.length === 0 && !activeCycle) || selectedCycleId !== 'current')
+  ) {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center rounded-[32px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-8 text-center">
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E6FA72] text-[#121212] dark:bg-orchid dark:text-[#0D0914]">

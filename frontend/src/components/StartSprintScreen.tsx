@@ -15,6 +15,7 @@ import { getPillarMeta } from '../lib/pillars';
 import type { InitialGoalInput } from '../services/api';
 import { DotMatrixRibbon, SegmentedBattery } from './charts/HardwareViz';
 import { SprintLaunchGlyph } from './icons/BrandMark';
+import { LastSprintCard } from './LastSprintCard';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 
@@ -90,6 +91,8 @@ const StartSprintScreen: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl space-y-4">
+      <LastSprintCard />
+
       {/* Asymmetrical Top Bento Header */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Left Hero Bento Card (xl:col-span-8) */}
