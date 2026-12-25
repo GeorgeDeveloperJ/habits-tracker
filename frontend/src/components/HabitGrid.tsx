@@ -4,6 +4,7 @@ import type { PlannedAction } from '../services/api';
 import type { DotMatrixDay } from './charts/HardwareViz';
 import { CloseDayCard } from './tracker/CloseDayCard';
 import { DayInspector } from './tracker/DayInspector';
+import { FinishYesterday } from './tracker/FinishYesterday';
 import { MatrixHeader, PillarRow } from './tracker/PillarRow';
 import {
   Day31Celebration,
@@ -19,6 +20,7 @@ const HabitGrid: React.FC = () => {
     categories,
     activeCycle,
     progress,
+    yesterdayLog,
     todayLog,
     tomorrowLog,
     selectedDayNumber,
@@ -148,6 +150,10 @@ const HabitGrid: React.FC = () => {
           isInspectingFuture={isInspectingFuture}
           onReturnToToday={() => setSelectedDayNumber(null)}
         />
+      )}
+
+      {yesterdayLog && !yesterdayLog.isClosed && (
+        <FinishYesterday yesterdayLog={yesterdayLog} writes={writes} />
       )}
 
       {/* Unified 8-Pillar Bento Matrix */}
