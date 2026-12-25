@@ -1,6 +1,5 @@
-import { Request, Response } from 'express';
 import { prisma } from '../config/db';
-import logger from '../config/logger';
+import { authed } from '../lib/authed';
 
 export const getUtcDayBounds = (baseDate: Date) => {
     const startOfDay = new Date(baseDate);
@@ -18,13 +17,7 @@ export const resolveTargetDate = (targetDate?: 'today' | 'tomorrow'): Date => {
     return now;
 };
 
-export const createDay = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
+export const createDay = authed('Internal server error', async ( req, res, userId ) => {
         const { cycleId, targetDate } = req.body ?? {};
 
         const activeCycle = cycleId
@@ -84,22 +77,9 @@ export const createDay = async ( req: Request, res: Response ) => {
             message: 'Daily log created successfully',
             data: day
         });
-    } catch ( error ) {
-        logger.error(`Error creating day: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Internal server error'
-        });
-    }
-};
+});
 
-export const getDays = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
+export const getDays = authed('Internal server error', async ( req, res, userId ) => {
         const cycleId = typeof req.query.cycleId === 'string' ? req.query.cycleId : undefined;
 
         const days = await prisma.dailyLog.findMany({
@@ -115,22 +95,9 @@ export const getDays = async ( req: Request, res: Response ) => {
             success: true,
             data: days
         });
-    } catch ( error ) {
-        logger.error(`Error fetching days: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Internal server error'
-        });
-    }
-};
+});
 
-export const updateDay = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
+export const updateDay = authed('Internal server error', async ( req, res, userId ) => {
         const id = req.params.id as string;
         const { isClosed, forceClose } = req.body ?? {};
 
@@ -218,11 +185,4 @@ export const updateDay = async ( req: Request, res: Response ) => {
             message: 'Daily log updated successfully',
             data: day
         });
-    } catch ( error ) {
-        logger.error(`Error updating day: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Internal server error'
-        });
-    }
-};
+});

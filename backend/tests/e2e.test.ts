@@ -1,172 +1,36 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
-import type { Express } from 'express';
 import { renderAuthEmail } from '../src/config/authEmailTemplate';
-
-process.env.NODE_ENV = 'test';
-
-import 'dotenv/config';
+import {
+  apiRequest,
+  getCategories,
+  registerTestUser,
+  requestResetFromMailbox,
+  setFailVerificationDelivery,
+  startSignup,
+  startTestServer,
+  stopTestServer,
+  uniqueEmail,
+  verificationMailbox,
+  verifyEmail,
+  type Verification,
+} from './helpers';
 import { prisma } from '../src/config/db';
 import { resolveCorsOrigins } from '../src/middlewares/cors';
 
-let app: Express;
-let server: http.Server;
-let baseUrl = '';
-
-const TEST_EMAIL_PREFIX = 'e2e_';
-const createdUserIds: string[] = [];
-
-interface JsonResponse<T = Record<string, unknown>> {
-  status: number;
-  body: T;
-}
-
-async function apiRequest<T = Record<string, unknown>>(
-  path: string,
-  options: {
-    method?: string;
-    token?: string;
-    body?: unknown;
-  } = {}
-): Promise<JsonResponse<T>> {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  };
-  if (options.token) {
-    headers.Authorization = `Bearer ${options.token}`;
-  }
-
-  const res = await fetch(`${baseUrl}${path}`, {
-    method: options.method ?? 'GET',
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-  });
-
-  const text = await res.text();
-  const parsed = text ? (JSON.parse(text) as T) : ({} as T);
-  return { status: res.status, body: parsed };
-}
-
-type Session = { token: string; id: string; email: string };
-type Verification = { challengeId: string; email: string; deliveryFailed: boolean };
-const verificationMailbox = new Map<string, { code: string; language: string }>();
-let failVerificationDelivery = false;
-
-const testMailbox = new Map<string, { resetToken: string; expiresAt: string }>();
-
-async function requestResetFromMailbox(
-  path: '/api/auth/forgot-password',
-  options: { method: 'POST'; body: { email: string } }
-) {
-  const email = options.body.email.trim().toLowerCase();
-  testMailbox.delete(email);
-  const response = await apiRequest<{ success: boolean; message: string; data: null }>(path, options);
-  assert.equal(response.status, 200);
-  assert.equal(response.body.data, null, 'The public API must never return recovery credentials');
-  const delivery = testMailbox.get(email);
-  assert.ok(delivery, 'The reset link must be delivered to the account mailbox');
-  return { ...response, delivery };
-}
-
-function uniqueEmail(label: string): string {
-  return `${TEST_EMAIL_PREFIX}${label}_${Date.now()}_${Math.random()
-    .toString(36)
-    .slice(2, 8)}@example.com`;
-}
-
-function startSignup(email: string, password: string, language = 'en') {
-  return apiRequest<{ success: boolean; code: string; data: Verification }>('/api/auth/register', {
-    method: 'POST',
-    body: { email, password, language },
-  });
-}
-
-function verifyEmail(challengeId: string, code: string) {
-  return apiRequest<{ success: boolean; data: Session }>('/api/auth/verify-email', {
-    method: 'POST',
-    body: { challengeId, code },
-  });
-}
-
-async function registerTestUser(label: string, password = 'Password123!', email = uniqueEmail(label)) {
-  const started = await startSignup(email, password);
-  assert.equal(started.status, 202, `Expected 202 starting registration for ${label}, got ${started.status}`);
-  const mail = verificationMailbox.get(email.trim().toLowerCase());
-  assert.ok(mail, 'The verification code must be sent to the inbox');
-  const verified = await verifyEmail(started.body.data.challengeId, mail.code);
-  assert.equal(verified.status, 201, `Expected 201 completing registration for ${label}, got ${verified.status}`);
-  createdUserIds.push(verified.body.data.id);
-  return { password, ...verified.body.data };
-}
-
-async function cleanupTestUsers() {
-  await prisma.emailVerificationChallenge.deleteMany({ where: { email: { startsWith: TEST_EMAIL_PREFIX } } });
-  const users = await prisma.user.findMany({
-    where: {
-      OR: [
-        { id: { in: createdUserIds } },
-        { email: { startsWith: TEST_EMAIL_PREFIX } },
-      ],
-    },
-    select: { id: true },
-  });
-  const ids = users.map((u) => u.id);
-  if (ids.length === 0) return;
-
-  await prisma.passwordResetToken.deleteMany({ where: { userId: { in: ids } } });
-  await prisma.plannedAction.deleteMany({ where: { userId: { in: ids } } });
-  await prisma.dailyLog.deleteMany({ where: { userId: { in: ids } } });
-  await prisma.cycle.deleteMany({ where: { userId: { in: ids } } });
-  await prisma.user.deleteMany({ where: { id: { in: ids } } });
-}
-
 describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suite', () => {
   let categories: Array<{ id: string; name: string; description: string }> = [];
+  let baseUrl = '';
 
   before(async () => {
-    const mod = await import('../src/index');
-    app = mod.app;
-    app.locals.passwordResetDelivery = async (email: string, resetToken: string, expiresAt: Date) => {
-      testMailbox.set(email, { resetToken, expiresAt: expiresAt.toISOString() });
-    };
-
-    app.locals.emailVerificationDelivery = async (email: string, code: string, _expiresAt: Date, language: string) => {
-      if (failVerificationDelivery) throw Object.assign(new Error('SMTP unavailable'), { code: 'ETIMEDOUT' });
-      verificationMailbox.set(email, { code, language });
-    };
-
-    await cleanupTestUsers();
-
-    // Ensure 8 core categories exist
-    const existingCats = await prisma.habitCategory.findMany({ orderBy: { createdAt: 'asc' } });
-    assert.equal(existingCats.length, 8, 'Database must be seeded with 8 core habit categories');
-    categories = existingCats.map((c) => ({
-      id: c.id,
-      name: c.name,
-      description: c.description ?? '',
-    }));
-
-    await new Promise<void>((resolve) => {
-      server = app.listen(0, '127.0.0.1', () => {
-        const addr = server.address();
-        if (addr && typeof addr === 'object') {
-          baseUrl = `http://127.0.0.1:${addr.port}`;
-        }
-        resolve();
-      });
-    });
+    const started = await startTestServer();
+    baseUrl = started.baseUrl;
+    categories = await getCategories();
   });
 
   after(async () => {
-    await cleanupTestUsers();
-    await prisma.$disconnect();
-    if (server) {
-      await new Promise<void>((resolve, reject) => {
-        server.close((err) => (err ? reject(err) : resolve()));
-      });
-    }
+    await stopTestServer();
   });
 
   // =========================================================================
@@ -341,14 +205,14 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       it('allows retry after SMTP failure without issuing a session', async () => {
         const email = uniqueEmail('verification_delivery');
         let pending: Verification;
-        failVerificationDelivery = true;
+        setFailVerificationDelivery(true);
         try {
           const result = await startSignup(email, 'Password123!');
           assert.equal(result.status, 202);
           pending = result.body.data;
           assert.equal(pending.deliveryFailed, true);
         } finally {
-          failVerificationDelivery = false;
+          setFailVerificationDelivery(false);
         }
         assert.equal(await prisma.user.findUnique({ where: { email } }), null);
         assert.ok(!verificationMailbox.has(email));
@@ -641,12 +505,14 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
 
         const prog = await apiRequest<{
           success: boolean;
-          stats: { todayPlannedCount: number; totalActions: number };
-          todayLog: { plans: Array<{ description: string }> };
+          data: {
+            stats: { todayPlannedCount: number; totalActions: number };
+            todayLog: { plans: Array<{ description: string }> };
+          };
         }>('/api/cycle-progress/current', { token: user.token });
         assert.equal(prog.status, 200);
-        assert.equal(prog.body.stats.todayPlannedCount, 2);
-        assert.equal(prog.body.todayLog.plans.length, 2);
+        assert.equal(prog.body.data.stats.todayPlannedCount, 2);
+        assert.equal(prog.body.data.todayLog.plans.length, 2);
       });
 
       it('T1-CYC-04: GET /api/cycles/current returns active cycle and /api/cycles/history lists user cycles', async () => {
@@ -676,18 +542,19 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
         });
         const prog = await apiRequest<{
           success: boolean;
-          stats: { currentDayNumber: number; totalDays: number };
-          pillarStats: Array<{ categoryId: string }>;
-          dailySeries: Array<{ dayNumber: number }>;
-          data: { stats: { cycleId: string } };
+          data: {
+            stats: { cycleId: string; currentDayNumber: number; totalDays: number };
+            pillarStats: Array<{ categoryId: string }>;
+            dailySeries: Array<{ dayNumber: number }>;
+          };
         }>(`/api/cycle-progress/${cyc.body.data.id}`, { token: user.token });
 
         assert.equal(prog.status, 200);
         assert.equal(prog.body.success, true);
-        assert.equal(prog.body.stats.currentDayNumber, 1);
-        assert.equal(prog.body.stats.totalDays, 31);
-        assert.equal(prog.body.pillarStats.length, 8);
-        assert.equal(prog.body.dailySeries.length, 1);
+        assert.equal(prog.body.data.stats.currentDayNumber, 1);
+        assert.equal(prog.body.data.stats.totalDays, 31);
+        assert.equal(prog.body.data.pillarStats.length, 8);
+        assert.equal(prog.body.data.dailySeries.length, 1);
         assert.equal(prog.body.data.stats.cycleId, cyc.body.data.id);
       });
     });
@@ -792,11 +659,11 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
         assert.equal(delRes.status, 200);
         assert.equal(delRes.body.data.id, act.body.data.id);
 
-        const prog = await apiRequest<{ stats: { totalActions: number } }>(
+        const prog = await apiRequest<{ data: { stats: { totalActions: number } } }>(
           '/api/cycle-progress/current',
           { token: user.token }
         );
-        assert.equal(prog.body.stats.totalActions, 0);
+        assert.equal(prog.body.data.stats.totalActions, 0);
       });
 
       it('T1-DAY-05: PATCH /api/days/:id closes today once all 8 pillars are planned for tomorrow', async () => {
@@ -810,14 +677,14 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
           });
         }
 
-        const prog = await apiRequest<{ todayLog: { id: string }; stats: { canCloseToday: boolean } }>(
+        const prog = await apiRequest<{ data: { todayLog: { id: string }; stats: { canCloseToday: boolean } } }>(
           '/api/cycle-progress/current',
           { token: user.token }
         );
-        assert.equal(prog.body.stats.canCloseToday, true);
+        assert.equal(prog.body.data.stats.canCloseToday, true);
 
         const closed = await apiRequest<{ success: boolean; data: { isClosed: boolean } }>(
-          `/api/days/${prog.body.todayLog.id}`,
+          `/api/days/${prog.body.data.todayLog.id}`,
           { method: 'PATCH', token: user.token, body: { isClosed: true } }
         );
         assert.equal(closed.status, 200);
@@ -1148,7 +1015,7 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       it('T2-DAY-04: PATCH /api/days/:id rejects closing today with <8 tomorrow pillars (0/8 and 7/8)', async () => {
         const user = await registerTestUser('t2_gatekeeper');
         await apiRequest('/api/cycles', { method: 'POST', token: user.token });
-        const prog0 = await apiRequest<{ todayLog: { id: string } }>(
+        const prog0 = await apiRequest<{ data: { todayLog: { id: string } } }>(
           '/api/cycle-progress/current',
           { token: user.token }
         );
@@ -1156,7 +1023,7 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
         const close0 = await apiRequest<{
           success: boolean;
           data: { plannedPillarsCount: number; requiredPillars: number };
-        }>(`/api/days/${prog0.body.todayLog.id}`, {
+        }>(`/api/days/${prog0.body.data.todayLog.id}`, {
           method: 'PATCH',
           token: user.token,
           body: { isClosed: true },
@@ -1175,7 +1042,7 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
         const close7 = await apiRequest<{
           success: boolean;
           data: { plannedPillarsCount: number; requiredPillars: number };
-        }>(`/api/days/${prog0.body.todayLog.id}`, {
+        }>(`/api/days/${prog0.body.data.todayLog.id}`, {
           method: 'PATCH',
           token: user.token,
           body: { isClosed: true },
@@ -1282,11 +1149,11 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       assert.equal(first.body.data.id, second.body.data.id);
       assert.equal(second.body.data.description, 'Read 25 pages');
 
-      const prog = await apiRequest<{ tomorrowLog: { plans: Array<{ id: string }> } }>(
+      const prog = await apiRequest<{ data: { tomorrowLog: { plans: Array<{ id: string }> } } }>(
         '/api/cycle-progress/current',
         { token: user.token }
       );
-      assert.equal(prog.body.tomorrowLog.plans.length, 1);
+      assert.equal(prog.body.data.tomorrowLog.plans.length, 1);
     });
 
     it('T3-PAIR-03 (Close Day x Immutability): closed Today blocks POST/PATCH/DELETE while Tomorrow remains editable', async () => {
@@ -1359,11 +1226,11 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
           initialGoals: [{ categoryId: categories[0].id, description: 'Sprint 1 goal' }],
         },
       });
-      const prog1 = await apiRequest<{ todayLog: { plans: Array<{ id: string }> } }>(
+      const prog1 = await apiRequest<{ data: { todayLog: { plans: Array<{ id: string }> } } }>(
         '/api/cycle-progress/current',
         { token: user.token }
       );
-      await apiRequest(`/api/actions/${prog1.body.todayLog.plans[0].id}`, {
+      await apiRequest(`/api/actions/${prog1.body.data.todayLog.plans[0].id}`, {
         method: 'PATCH',
         token: user.token,
         body: { isCompleted: true },
@@ -1418,10 +1285,10 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       assert.equal(loginA.status, 200);
 
       const progA = await apiRequest<{
-        todayLog: { plans: Array<{ description: string }> };
+        data: { todayLog: { plans: Array<{ description: string }> } };
       }>('/api/cycle-progress/current', { token: loginA.body.data.token });
       assert.equal(progA.status, 200);
-      assert.equal(progA.body.todayLog.plans[0].description, 'User A retained goal');
+      assert.equal(progA.body.data.todayLog.plans[0].description, 'User A retained goal');
 
       // User B's credentials and data remain completely unaffected
       const loginB = await apiRequest<{ data: { token: string } }>('/api/auth/login', {
@@ -1430,10 +1297,10 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       });
       assert.equal(loginB.status, 200);
       const progB = await apiRequest<{
-        todayLog: { plans: Array<{ description: string }> };
+        data: { todayLog: { plans: Array<{ description: string }> } };
       }>('/api/cycle-progress/current', { token: loginB.body.data.token });
       assert.equal(progB.status, 200);
-      assert.equal(progB.body.todayLog.plans[0].description, 'User B untouched goal');
+      assert.equal(progB.body.data.todayLog.plans[0].description, 'User B untouched goal');
     });
   });
 
@@ -1457,13 +1324,13 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       assert.equal(cycRes.status, 201);
 
       const progInitial = await apiRequest<{
-        todayLog: { plans: Array<{ id: string; description: string }> };
+        data: { todayLog: { plans: Array<{ id: string; description: string }> } };
       }>('/api/cycle-progress/current', { token: user.token });
-      assert.equal(progInitial.body.todayLog.plans.length, 8);
+      assert.equal(progInitial.body.data.todayLog.plans.length, 8);
 
       // Complete 6 of 8 goals
       for (let i = 0; i < 6; i++) {
-        const res = await apiRequest(`/api/actions/${progInitial.body.todayLog.plans[i].id}`, {
+        const res = await apiRequest(`/api/actions/${progInitial.body.data.todayLog.plans[i].id}`, {
           method: 'PATCH',
           token: user.token,
           body: { isCompleted: true },
@@ -1473,7 +1340,7 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
 
       // Edit 1 goal description
       const edited = await apiRequest<{ data: { description: string } }>(
-        `/api/actions/${progInitial.body.todayLog.plans[0].id}`,
+        `/api/actions/${progInitial.body.data.todayLog.plans[0].id}`,
         {
           method: 'PATCH',
           token: user.token,
@@ -1484,32 +1351,34 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       assert.equal(edited.body.data.description, 'Read 30 pages of Distributed Systems');
 
       const progFinal = await apiRequest<{
-        stats: {
-          overallCompletionRate: number;
-          completedActions: number;
-          totalActions: number;
-          todayPlannedCount: number;
-          todayCompletedCount: number;
+        data: {
+          stats: {
+            overallCompletionRate: number;
+            completedActions: number;
+            totalActions: number;
+            todayPlannedCount: number;
+            todayCompletedCount: number;
+          };
         };
       }>('/api/cycle-progress/current', { token: user.token });
 
       assert.equal(progFinal.status, 200);
-      assert.equal(progFinal.body.stats.totalActions, 8);
-      assert.equal(progFinal.body.stats.completedActions, 6);
-      assert.equal(progFinal.body.stats.overallCompletionRate, 75);
-      assert.equal(progFinal.body.stats.todayPlannedCount, 8);
-      assert.equal(progFinal.body.stats.todayCompletedCount, 6);
+      assert.equal(progFinal.body.data.stats.totalActions, 8);
+      assert.equal(progFinal.body.data.stats.completedActions, 6);
+      assert.equal(progFinal.body.data.stats.overallCompletionRate, 75);
+      assert.equal(progFinal.body.data.stats.todayPlannedCount, 8);
+      assert.equal(progFinal.body.data.stats.todayCompletedCount, 6);
     });
 
     it('T4-SCEN-02: Proactive Evening Loop & Close Day Gatekeeper (3/8 blocked -> 8/8 unlocked -> locked)', async () => {
       const user = await registerTestUser('t4_evening');
       await apiRequest('/api/cycles', { method: 'POST', token: user.token });
 
-      const progStart = await apiRequest<{ todayLog: { id: string } }>(
+      const progStart = await apiRequest<{ data: { todayLog: { id: string } } }>(
         '/api/cycle-progress/current',
         { token: user.token }
       );
-      const todayLogId = progStart.body.todayLog.id;
+      const todayLogId = progStart.body.data.todayLog.id;
 
       // Plan 3 of 8 tomorrow pillars
       for (let i = 0; i < 3; i++) {
@@ -1551,10 +1420,10 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       }
 
       const readyProg = await apiRequest<{
-        stats: { tomorrowPlannedCount: number; canCloseToday: boolean };
+        data: { stats: { tomorrowPlannedCount: number; canCloseToday: boolean } };
       }>('/api/cycle-progress/current', { token: user.token });
-      assert.equal(readyProg.body.stats.tomorrowPlannedCount, 8);
-      assert.equal(readyProg.body.stats.canCloseToday, true);
+      assert.equal(readyProg.body.data.stats.tomorrowPlannedCount, 8);
+      assert.equal(readyProg.body.data.stats.canCloseToday, true);
 
       // Close Day 1
       const closeOk = await apiRequest<{ success: boolean; data: { isClosed: boolean } }>(
@@ -1600,30 +1469,30 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       ]);
 
       const [progA, progB] = await Promise.all([
-        apiRequest<{ todayLog: { id: string; plans: Array<{ id: string; description: string }> } }>(
+        apiRequest<{ data: { todayLog: { id: string; plans: Array<{ id: string; description: string }> } } }>(
           '/api/cycle-progress/current',
           { token: userA.token }
         ),
-        apiRequest<{ todayLog: { id: string; plans: Array<{ id: string; description: string }> } }>(
+        apiRequest<{ data: { todayLog: { id: string; plans: Array<{ id: string; description: string }> } } }>(
           '/api/cycle-progress/current',
           { token: userB.token }
         ),
       ]);
 
-      assert.equal(progA.body.todayLog.plans[0].description, 'A private');
-      assert.equal(progB.body.todayLog.plans[0].description, 'B private');
+      assert.equal(progA.body.data.todayLog.plans[0].description, 'A private');
+      assert.equal(progB.body.data.todayLog.plans[0].description, 'B private');
 
       const [crossPatchAct, crossDelAct, crossCloseDay] = await Promise.all([
-        apiRequest(`/api/actions/${progA.body.todayLog.plans[0].id}`, {
+        apiRequest(`/api/actions/${progA.body.data.todayLog.plans[0].id}`, {
           method: 'PATCH',
           token: userB.token,
           body: { isCompleted: true },
         }),
-        apiRequest(`/api/actions/${progA.body.todayLog.plans[0].id}`, {
+        apiRequest(`/api/actions/${progA.body.data.todayLog.plans[0].id}`, {
           method: 'DELETE',
           token: userB.token,
         }),
-        apiRequest(`/api/days/${progA.body.todayLog.id}`, {
+        apiRequest(`/api/days/${progA.body.data.todayLog.id}`, {
           method: 'PATCH',
           token: userB.token,
           body: { isClosed: true, forceClose: true },
@@ -1665,48 +1534,50 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       });
 
       const prog = await apiRequest<{
-        stats: {
-          currentDayNumber: number;
-          daysLogged: number;
-          closedDays: number;
-          totalActions: number;
-          completedActions: number;
-          overallCompletionRate: number;
-          currentStreak: number;
+        data: {
+          stats: {
+            currentDayNumber: number;
+            daysLogged: number;
+            closedDays: number;
+            totalActions: number;
+            completedActions: number;
+            overallCompletionRate: number;
+            currentStreak: number;
+          };
+          pillarStats: Array<{
+            categoryId: string;
+            plannedCount: number;
+            completedCount: number;
+            completionRate: number;
+            currentStreak: number;
+          }>;
+          dailySeries: Array<{ dayNumber: number; planned: number; completed: number; isClosed: boolean }>;
+          recentActivity: Array<{ description: string }>;
         };
-        pillarStats: Array<{
-          categoryId: string;
-          plannedCount: number;
-          completedCount: number;
-          completionRate: number;
-          currentStreak: number;
-        }>;
-        dailySeries: Array<{ dayNumber: number; planned: number; completed: number; isClosed: boolean }>;
-        recentActivity: Array<{ description: string }>;
       }>('/api/cycle-progress/current', { token: user.token });
 
       assert.equal(prog.status, 200);
-      assert.equal(prog.body.stats.currentDayNumber, 3);
-      assert.equal(prog.body.stats.daysLogged, 3);
-      assert.equal(prog.body.stats.closedDays, 2);
-      assert.equal(prog.body.stats.totalActions, 5);
-      assert.equal(prog.body.stats.completedActions, 4);
-      assert.equal(prog.body.stats.overallCompletionRate, 80);
-      assert.equal(prog.body.stats.currentStreak, 3);
+      assert.equal(prog.body.data.stats.currentDayNumber, 3);
+      assert.equal(prog.body.data.stats.daysLogged, 3);
+      assert.equal(prog.body.data.stats.closedDays, 2);
+      assert.equal(prog.body.data.stats.totalActions, 5);
+      assert.equal(prog.body.data.stats.completedActions, 4);
+      assert.equal(prog.body.data.stats.overallCompletionRate, 80);
+      assert.equal(prog.body.data.stats.currentStreak, 3);
 
-      assert.equal(prog.body.pillarStats.length, 8);
-      const learnStat = prog.body.pillarStats.find((p) => p.categoryId === categories[0].id);
+      assert.equal(prog.body.data.pillarStats.length, 8);
+      const learnStat = prog.body.data.pillarStats.find((p) => p.categoryId === categories[0].id);
       assert.equal(learnStat?.plannedCount, 3);
       assert.equal(learnStat?.completedCount, 3);
       assert.equal(learnStat?.completionRate, 100);
       assert.equal(learnStat?.currentStreak, 3);
 
-      assert.equal(prog.body.dailySeries.length, 3);
+      assert.equal(prog.body.data.dailySeries.length, 3);
       assert.deepEqual(
-        prog.body.dailySeries.map((d) => d.dayNumber),
+        prog.body.data.dailySeries.map((d) => d.dayNumber),
         [1, 2, 3]
       );
-      assert.ok(prog.body.recentActivity.length >= 5);
+      assert.ok(prog.body.data.recentActivity.length >= 5);
     });
 
     it('T4-SCEN-05: Day 31 Completion & Next Sprint Rollover without Day 32 planning', async () => {
@@ -1732,10 +1603,10 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       });
 
       const preCloseProg = await apiRequest<{
-        stats: { currentDayNumber: number; canCloseToday: boolean };
+        data: { stats: { currentDayNumber: number; canCloseToday: boolean } };
       }>('/api/cycle-progress/current', { token: user.token });
-      assert.equal(preCloseProg.body.stats.currentDayNumber, 31);
-      assert.equal(preCloseProg.body.stats.canCloseToday, true);
+      assert.equal(preCloseProg.body.data.stats.currentDayNumber, 31);
+      assert.equal(preCloseProg.body.data.stats.canCloseToday, true);
 
       // Day 31 closes cleanly with 0 tomorrow plans
       const closeDay31 = await apiRequest<{ success: boolean; data: { isClosed: boolean } }>(
@@ -1792,12 +1663,12 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
 
       const progRes = await apiRequest<{
         success: boolean;
-        stats: Record<string, unknown>;
         data: { stats: Record<string, unknown> };
       }>(`/api/cycle-progress/${cycRes.body.data.id}`, { token: user.token });
       assert.equal(progRes.status, 200);
       assert.equal(progRes.body.success, true);
-      assert.deepEqual(progRes.body.stats, progRes.body.data.stats);
+      assert.equal('stats' in progRes.body, false);
+      assert.ok(progRes.body.data.stats);
     });
 
     it('T4-SCEN-07: Locked-Out User Password Recovery & Sprint Continuation', async () => {
@@ -1861,13 +1732,13 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       assert.equal(newLogin.body.data.id, user.id);
 
       const progBefore = await apiRequest<{
-        todayLog: { plans: Array<{ id: string; isCompleted: boolean }> };
+        data: { todayLog: { plans: Array<{ id: string; isCompleted: boolean }> } };
       }>('/api/cycle-progress/current', { token: newLogin.body.data.token });
       assert.equal(progBefore.status, 200);
-      assert.equal(progBefore.body.todayLog.plans.length, 1);
+      assert.equal(progBefore.body.data.todayLog.plans.length, 1);
 
       const completeAct = await apiRequest<{ success: boolean; data: { isCompleted: boolean } }>(
-        `/api/actions/${progBefore.body.todayLog.plans[0].id}`,
+        `/api/actions/${progBefore.body.data.todayLog.plans[0].id}`,
         {
           method: 'PATCH',
           token: newLogin.body.data.token,
@@ -1877,12 +1748,12 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       assert.equal(completeAct.status, 200);
       assert.equal(completeAct.body.data.isCompleted, true);
 
-      const progAfter = await apiRequest<{ stats: { overallCompletionRate: number } }>(
+      const progAfter = await apiRequest<{ data: { stats: { overallCompletionRate: number } } }>(
         '/api/cycle-progress/current',
         { token: newLogin.body.data.token }
       );
       assert.equal(progAfter.status, 200);
-      assert.equal(progAfter.body.stats.overallCompletionRate, 100);
+      assert.equal(progAfter.body.data.stats.overallCompletionRate, 100);
     });
   });
 });
