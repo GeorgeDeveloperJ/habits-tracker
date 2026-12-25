@@ -457,3 +457,48 @@ Toggles or updates the completion status (`isCompleted`) of a planned action.
 ### Cycle history pagination
 
 `GET /api/cycles/history` returns up to 20 cycles in descending start date and ID order, with summary counts and a nullable `nextCursor`. Send a non-null cursor as `?cursor=<id>` for the next page. Open a cycle through `GET /api/cycle-progress/<id>` for its logs and actions.
+
+---
+
+## 👤 Account
+
+### Export Account Data (CSV)
+Exports all of the caller's goals across all sprints as a UTF-8 CSV (prefixed with a byte order mark `\uFEFF`), ordered by date. Values are quoted, internal quotes are doubled, and cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r` are prefixed with `'` to prevent spreadsheet formula execution.
+
+*   **URL:** `/api/account/export`
+*   **Method:** `GET`
+*   **Headers:** `Authorization: Bearer <token>`
+*   **Success Response:** `200 OK`
+    *   `Content-Type: text/csv; charset=utf-8`
+    *   `Content-Disposition: attachment; filename="kraken-habits.csv"`
+    *   Header row: `sprint_start,day_number,date,pillar,goal,done,day_closed`
+    *   If the user has no goals, returns only the BOM and header row.
+*   **Error Handling:**
+    *   `401 Unauthorized`: Missing or invalid session token.
+    *   `500 Internal Server Error`: `{ "success": false, "message": "Unable to export your data." }`
+
+### Delete Account
+Permanently deletes the caller's account, sprints, daily logs, planned actions, password reset tokens, and any pending email verification challenge in a single database transaction. Rate limited per account (`10` attempts per `15` minutes).
+
+*   **URL:** `/api/account`
+*   **Method:** `DELETE`
+*   **Headers:** `Authorization: Bearer <token>`
+*   **Body Payload:**
+    ```json
+    {
+      "password": "current-password"
+    }
+    ```
+*   **Success Response:** `200 OK`
+    ```json
+    {
+      "success": true,
+      "message": "Account deleted."
+    }
+    ```
+*   **Error Handling:**
+    *   `400 Bad Request`: Missing password.
+    *   `401 Unauthorized`: Missing or invalid session token.
+    *   `403 Forbidden`: `{ "success": false, "message": "Incorrect password." }`
+    *   `429 Too Many Requests`: Rate limit exceeded (sets `Retry-After`).
+    *   `500 Internal Server Error`: `{ "success": false, "message": "Unable to delete your account." }`

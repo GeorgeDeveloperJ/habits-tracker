@@ -73,6 +73,12 @@ export const resetPasswordSchema = z.object({
     .min(6, 'Password must be at least 6 characters long.'),
 });
 
+export const deleteAccountSchema = z.object({
+  password: z
+    .string({ error: issue => issue.input === undefined ? 'Password is required.' : undefined })
+    .min(1, 'Password is required.'),
+});
+
 export const startCycleSchema = z
   .object({
     initialGoals: z

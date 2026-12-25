@@ -11,12 +11,22 @@ const Register = lazy(() => import('./components/auth/Register'));
 const ForgotPassword = lazy(() => import('./components/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('./components/auth/ResetPassword'));
 const AnalyticsDashboard = lazy(() => import('./pages/AnalyticsDashboard'));
+const Account = lazy(() => import('./pages/Account'));
 
 function AnalyticsRoute() {
   const { t } = useLanguage();
   return (
     <Suspense fallback={<p role="status" className="p-6 text-sm">{t('Loading analytics…')}</p>}>
       <AnalyticsDashboard />
+    </Suspense>
+  );
+}
+
+function AccountRoute() {
+  const { t } = useLanguage();
+  return (
+    <Suspense fallback={<p role="status" className="p-6 text-sm">{t('Account')}</p>}>
+      <Account />
     </Suspense>
   );
 }
@@ -42,6 +52,7 @@ function App() {
             >
               <Route path="/" element={<Tracker />} />
               <Route path="/analytics" element={<AnalyticsRoute />} />
+              <Route path="/account" element={<AccountRoute />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
