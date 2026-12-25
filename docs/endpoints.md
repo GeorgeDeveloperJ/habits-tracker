@@ -182,34 +182,36 @@ Calculates completion rates and aggregates daily logs for the currently active c
     ```json
     {
       "success": true,
-      "stats": {
-        "cycleId": "e8a93e3d-6bd3-4f9e-bc43-9844e1a0b3f5",
-        "currentDayNumber": 1,
-        "daysLogged": 1,
-        "completedActions": 2,
-        "overallCompletionRate": 67
-      },
-      "logs": [
-        {
-          "id": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
-          "date": "2026-06-06T13:24:49.000Z",
-          "isClosed": false,
+      "data": {
+        "stats": {
           "cycleId": "e8a93e3d-6bd3-4f9e-bc43-9844e1a0b3f5",
-          "createdAt": "2026-06-06T13:24:49.000Z",
-          "updatedAt": "2026-06-06T13:24:49.000Z",
-          "plans": [
-            {
-              "id": "a9042b4d-3b52-4fe0-94d1-db29ee74659b",
-              "description": "Read 10 pages of Clean Code",
-              "isCompleted": true,
-              "logId": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
-              "categoryId": "7b049d97-158a-49c7-876a-3507c30932bb",
-              "createdAt": "2026-06-06T13:24:49.000Z",
-              "updatedAt": "2026-06-06T13:24:49.000Z"
-            }
-          ]
-        }
-      ]
+          "currentDayNumber": 1,
+          "daysLogged": 1,
+          "completedActions": 2,
+          "overallCompletionRate": 67
+        },
+        "logs": [
+          {
+            "id": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
+            "date": "2026-06-06T13:24:49.000Z",
+            "isClosed": false,
+            "cycleId": "e8a93e3d-6bd3-4f9e-bc43-9844e1a0b3f5",
+            "createdAt": "2026-06-06T13:24:49.000Z",
+            "updatedAt": "2026-06-06T13:24:49.000Z",
+            "plans": [
+              {
+                "id": "a9042b4d-3b52-4fe0-94d1-db29ee74659b",
+                "description": "Read 10 pages of Clean Code",
+                "isCompleted": true,
+                "logId": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
+                "categoryId": "7b049d97-158a-49c7-876a-3507c30932bb",
+                "createdAt": "2026-06-06T13:24:49.000Z",
+                "updatedAt": "2026-06-06T13:24:49.000Z"
+              }
+            ]
+          }
+        ]
+      }
     }
     ```
 *   **Error Handling:**

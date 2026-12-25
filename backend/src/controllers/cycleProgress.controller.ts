@@ -1,15 +1,8 @@
-import express from 'express';
 import { prisma } from '../config/db';
-import logger from '../config/logger';
+import { authed } from '../lib/authed';
 import { getUtcDayBounds, resolveTargetDate } from './day.controller';
 
-export const getCycleProgress = async ( req: express.Request, res: express.Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
+export const getCycleProgress = authed('Internal server error', async ( req, res, userId ) => {
         const paramCycleId = req.params.cycleId as string | undefined;
         const logsInclude = {
             where: { userId },
@@ -295,14 +288,6 @@ export const getCycleProgress = async ( req: express.Request, res: express.Respo
 
         return res.status( 200 ).json({
             success: true,
-            ...payload,
             data: payload
         });
-    } catch ( error ) {
-        logger.error(`Error fetching cycle progress: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Internal server error'
-        });
-    }
-};
+});
