@@ -11,6 +11,7 @@ import {
   Menu,
   Moon,
   Sun,
+  User,
   X,
 } from 'lucide-react';
 import { KrakenHabitsMark } from './icons/BrandMark';
@@ -49,6 +50,7 @@ export default function AppLayout() {
   const navItems = [
     { to: '/', label: t("Command Center"), icon: LayoutDashboard, end: true },
     { to: '/analytics', label: t("Analytics & Telemetry"), icon: BarChart3, end: false },
+    { to: '/account', label: t("Account"), icon: User, end: false },
   ];
 
   return (

@@ -14,7 +14,7 @@ const loginAccount = { maxAttempts: 10, windowSeconds: 15 * minute };
 const recoveryAccount = { maxAttempts: 1, windowSeconds: minute };
 
 export const authRateLimit = (
-    action: 'register' | 'login' | 'recover' | 'reset' | 'verify-email' | 'resend-verification',
+    action: 'register' | 'login' | 'recover' | 'reset' | 'verify-email' | 'resend-verification' | 'delete-account',
     maxSourceAttempts: number
 ): RequestHandler => async (req, res, next) => {
     try {
@@ -36,9 +36,18 @@ export const authRateLimit = (
 
         const source = (req.ip ?? 'unknown').replace(/^::ffff:(?=\d+\.)/, '');
         let retryAfter = await consume('source', source, { maxAttempts: maxSourceAttempts, windowSeconds: minute });
-        const accountRule = action === 'login' ? loginAccount : action === 'recover' ? recoveryAccount : undefined;
-        if (!retryAfter && accountRule && typeof req.body?.email === 'string') {
-            retryAfter = await consume('email', req.body.email.trim().toLowerCase(), accountRule);
+        const accountRule =
+            action === 'login' || action === 'delete-account'
+                ? loginAccount
+                : action === 'recover'
+                    ? recoveryAccount
+                    : undefined;
+        if (!retryAfter && accountRule) {
+            if (action === 'delete-account' && req.userId) {
+                retryAfter = await consume('user', req.userId, accountRule);
+            } else if (action !== 'delete-account' && typeof req.body?.email === 'string') {
+                retryAfter = await consume('email', req.body.email.trim().toLowerCase(), accountRule);
+            }
         }
         if (!retryAfter) return next();
 
