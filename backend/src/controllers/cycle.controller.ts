@@ -1,6 +1,14 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../config/db';
+import { findActiveCycle } from '../lib/activeCycle';
 import { authed } from '../lib/authed';
+import {
+    addDays,
+    dayKeyToDate,
+    localDayKey,
+    resolveTimeZone,
+    SPRINT_DAYS
+} from '../lib/days';
 
 export const startCycle = authed('Error starting cycle', async ( req, res, userId ) => {
     try {
@@ -21,8 +29,10 @@ export const startCycle = authed('Error starting cycle', async ( req, res, userI
             }
         }
 
-        const date = new Date();
-        const endDate = new Date(date.getTime() + 31 * 24 * 60 * 60 * 1000);
+        const timeZone = resolveTimeZone(req.headers['x-timezone']);
+        const startKey = localDayKey(timeZone);
+        const date = dayKeyToDate(startKey);
+        const endDate = dayKeyToDate(addDays(startKey, SPRINT_DAYS));
         const goals = new Map<string, string>();
         for (const goal of rawGoals) {
             const categoryId = goal.categoryId.trim();
@@ -73,19 +83,12 @@ export const startCycle = authed('Error starting cycle', async ( req, res, userI
     }
 });
 
-export const getCurrentCycle = authed('Error fetching current cycle', async ( _req, res, userId ) => {
-        const cycle = await prisma.cycle.findFirst({
-            where: {
-                userId,
-                isActive: true,
-                endDate: { gte: new Date() }
-            },
-            orderBy: { createdAt: 'desc' }
-        });
+export const getCurrentCycle = authed('Error fetching current cycle', async ( req, res, userId ) => {
+        const active = await findActiveCycle(userId, resolveTimeZone(req.headers['x-timezone']));
 
         return res.status( 200 ).json({
             success: true,
-            data: cycle
+            data: active?.cycle ?? null
         });
 });
 

@@ -1,9 +1,20 @@
 import { prisma } from '../config/db';
+import { findActiveCycle } from '../lib/activeCycle';
 import { authed } from '../lib/authed';
-import { getUtcDayBounds, resolveTargetDate } from './day.controller';
+import {
+    addDays,
+    dayNumber as calcDayNumber,
+    REQUIRED_PILLARS,
+    resolveTimeZone,
+    SPRINT_DAYS,
+    sprintToday,
+    storedDayKey
+} from '../lib/days';
+import { countStreaks } from '../lib/streaks';
 
 export const getCycleProgress = authed('Internal server error', async ( req, res, userId ) => {
         const paramCycleId = req.params.cycleId as string | undefined;
+        const timeZone = resolveTimeZone(req.headers['x-timezone']);
         const logsInclude = {
             where: { userId },
             include: {
@@ -14,17 +25,11 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
             orderBy: { date: 'asc' as const }
         };
 
-        const [targetCycle, categories] = await Promise.all([
-            !paramCycleId || paramCycleId === 'current'
-                ? prisma.cycle.findFirst({
-                      where: {
-                          userId,
-                          isActive: true,
-                          endDate: { gte: new Date() }
-                      },
-                      orderBy: { createdAt: 'desc' },
-                      include: { logs: logsInclude }
-                  })
+        const isCurrentQuery = !paramCycleId || paramCycleId === 'current';
+        const [activeMatch, explicitCycle, categories] = await Promise.all([
+            isCurrentQuery ? findActiveCycle(userId, timeZone) : Promise.resolve(null),
+            isCurrentQuery
+                ? Promise.resolve(null)
                 : prisma.cycle.findFirst({
                       where: {
                           id: paramCycleId,
@@ -37,8 +42,17 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
             })
         ]);
 
+        const targetCycle = isCurrentQuery
+            ? activeMatch
+                ? await prisma.cycle.findFirst({
+                      where: { id: activeMatch.cycle.id, userId },
+                      include: { logs: logsInclude }
+                  })
+                : null
+            : explicitCycle;
+
         if ( !targetCycle ) {
-            const status = !paramCycleId || paramCycleId === 'current' ? 400 : 404;
+            const status = isCurrentQuery ? 400 : 404;
             return res.status( status ).json({
                 success: false,
                 message:
@@ -50,28 +64,24 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
 
         const { logs } = targetCycle;
 
-        const now = resolveTargetDate('today');
-        const tomorrow = resolveTargetDate('tomorrow');
-        const todayBounds = getUtcDayBounds(now);
-        const tomorrowBounds = getUtcDayBounds(tomorrow);
-        const todayStartMs = todayBounds.startOfDay.getTime();
-        const todayEndMs = todayBounds.endOfDay.getTime();
-        const tomorrowStartMs = tomorrowBounds.startOfDay.getTime();
-        const tomorrowEndMs = tomorrowBounds.endOfDay.getTime();
-        const cycleStartMs = targetCycle.startDate.getTime();
-        const dayMs = 1000 * 60 * 60 * 24;
+        const startKey = storedDayKey(targetCycle.startDate);
+        const lastDayKey = addDays(startKey, SPRINT_DAYS - 1);
+        const rawTodayKey = activeMatch?.todayKey ?? sprintToday(targetCycle.startDate, timeZone);
+        const isEnded = calcDayNumber(startKey, rawTodayKey) > SPRINT_DAYS;
+        const todayKey = isEnded ? lastDayKey : rawTodayKey;
+        const tomorrowKey = addDays(todayKey, 1);
+        const yesterdayKey = addDays(todayKey, -1);
+        const currentDayNumber = Math.min(SPRINT_DAYS, Math.max(1, calcDayNumber(startKey, todayKey)));
 
         let todayLog: (typeof logs)[number] | null = null;
         let tomorrowLog: (typeof logs)[number] | null = null;
-
-        const diffTime = Math.max(0, now.getTime() - cycleStartMs);
-        const currentDayNumber = Math.min(31, Math.max(1, Math.floor(diffTime / dayMs) + 1));
+        let yesterdayLog: (typeof logs)[number] | null = null;
 
         let totalActions = 0;
         let completedActions = 0;
         let closedDays = 0;
-        let bestStreak = 0;
-        let runningStreak = 0;
+        let perfectDays = 0;
+        const countedDays = new Set<string>();
 
         const pillarAccumulators = new Map<string, {
             plannedCount: number;
@@ -86,6 +96,7 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
             isClosed: boolean;
             isToday: boolean;
             isTomorrow: boolean;
+            isPerfect: boolean;
             planned: number;
             completed: number;
             skipped: number;
@@ -99,21 +110,27 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
         }> = [];
 
         logs.forEach((log, index) => {
-            const logDateMs = log.date.getTime();
-            const isToday = logDateMs >= todayStartMs && logDateMs <= todayEndMs;
-            const isTomorrow = logDateMs >= tomorrowStartMs && logDateMs <= tomorrowEndMs;
+            const logKey = storedDayKey(log.date);
+            const isToday = logKey === todayKey;
+            const isTomorrow = logKey === tomorrowKey;
+            const isYesterday = currentDayNumber > 1 && logKey === yesterdayKey;
             const logDateIso = log.date.toISOString();
 
             if (!todayLog && isToday) todayLog = log;
             if (!tomorrowLog && isTomorrow) tomorrowLog = log;
+            if (!yesterdayLog && isYesterday) yesterdayLog = log;
             if (log.isClosed) closedDays++;
 
             const planned = log.plans.length;
             let completed = 0;
+            const distinctPlannedPillars = new Set<string>();
             const logCategoryCounts = new Map<string, { planned: number; completed: number }>();
 
             for (const p of log.plans) {
                 if (p.isCompleted) completed++;
+                if (typeof p.description === 'string' && p.description.trim().length > 0) {
+                    distinctPlannedPillars.add(p.categoryId);
+                }
 
                 let catCounts = logCategoryCounts.get(p.categoryId);
                 if (!catCounts) {
@@ -131,19 +148,14 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
                 });
             }
 
+            const isPerfect = log.isClosed && distinctPlannedPillars.size >= 8;
+            if (isPerfect) perfectDays++;
+
             totalActions += planned;
             completedActions += completed;
 
-            if (logDateMs <= todayEndMs) {
-                const hasActivity = log.isClosed || completed > 0;
-                if (hasActivity) {
-                    runningStreak++;
-                    if (runningStreak > bestStreak) {
-                        bestStreak = runningStreak;
-                    }
-                } else {
-                    runningStreak = 0;
-                }
+            if (logKey <= todayKey && (log.isClosed || completed > 0)) {
+                countedDays.add(logKey);
             }
 
             for (const [categoryId, counts] of logCategoryCounts) {
@@ -155,22 +167,22 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
                 acc.plannedCount += counts.planned;
                 acc.completedCount += counts.completed;
 
-                if (logDateMs <= todayEndMs) {
+                if (logKey <= todayKey) {
                     if (counts.completed > 0) {
                         acc.currentStreak++;
-                    } else if (counts.planned > 0) {
+                    } else if (counts.planned > 0 && logKey < todayKey) {
                         acc.currentStreak = 0;
                     }
                 }
             }
 
             const rawDayNum = Math.min(
-                31,
-                Math.max(1, Math.floor((logDateMs - cycleStartMs) / dayMs) + 1)
+                SPRINT_DAYS,
+                Math.max(1, calcDayNumber(startKey, logKey))
             );
             let dayNumber = rawDayNum;
             if (usedDayNumbers.has(dayNumber)) {
-                dayNumber = Math.min(31, index + 1);
+                dayNumber = Math.min(SPRINT_DAYS, index + 1);
             }
             usedDayNumbers.add(dayNumber);
 
@@ -184,6 +196,7 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
                 isClosed: log.isClosed,
                 isToday,
                 isTomorrow,
+                isPerfect,
                 planned,
                 completed,
                 skipped,
@@ -191,7 +204,11 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
             });
         });
 
-        const currentStreak = runningStreak;
+        const { current: currentStreak, best: bestStreak } = countStreaks(
+            countedDays,
+            startKey,
+            todayKey
+        );
         const skippedActions = Math.max(0, totalActions - completedActions);
         const overallCompletionRate = totalActions > 0
             ? Math.round((completedActions / totalActions) * 100)
@@ -199,6 +216,9 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
 
         const todayLogValue = todayLog as (typeof logs)[number] | null;
         const tomorrowLogValue = tomorrowLog as (typeof logs)[number] | null;
+        const yesterdayLogValue = currentDayNumber > 1
+            ? (yesterdayLog as (typeof logs)[number] | null)
+            : null;
 
         const todayPlannedCount = todayLogValue
             ? new Set(todayLogValue.plans.map((p) => p.categoryId)).size
@@ -214,10 +234,9 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
               ).size
             : 0;
 
-        const requiredPillars = Math.min(8, categories.length || 8);
         const canCloseToday =
             !todayLogValue?.isClosed &&
-            (currentDayNumber >= 31 || tomorrowPlannedCount >= requiredPillars);
+            (currentDayNumber >= SPRINT_DAYS || tomorrowPlannedCount >= REQUIRED_PILLARS);
 
         const stats = {
             cycleId: targetCycle.id,
@@ -225,9 +244,11 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
             endDate: targetCycle.endDate.toISOString(),
             isActive: targetCycle.isActive,
             currentDayNumber,
-            totalDays: 31,
+            totalDays: SPRINT_DAYS,
             daysLogged: logs.length,
             closedDays,
+            perfectDays,
+            requiredPillars: REQUIRED_PILLARS,
             totalActions,
             completedActions,
             skippedActions,
@@ -281,6 +302,7 @@ export const getCycleProgress = authed('Internal server error', async ( req, res
             logs,
             todayLog: todayLogValue,
             tomorrowLog: tomorrowLogValue,
+            yesterdayLog: yesterdayLogValue,
             pillarStats,
             dailySeries,
             recentActivity

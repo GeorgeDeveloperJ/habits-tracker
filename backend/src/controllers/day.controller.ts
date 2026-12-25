@@ -1,56 +1,53 @@
 import { prisma } from '../config/db';
+import { findActiveCycle } from '../lib/activeCycle';
 import { authed } from '../lib/authed';
-
-export const getUtcDayBounds = (baseDate: Date) => {
-    const startOfDay = new Date(baseDate);
-    startOfDay.setUTCHours(0, 0, 0, 0);
-    const endOfDay = new Date(baseDate);
-    endOfDay.setUTCHours(23, 59, 59, 999);
-    return { startOfDay, endOfDay };
-};
-
-export const resolveTargetDate = (targetDate?: 'today' | 'tomorrow'): Date => {
-    const now = new Date();
-    if (targetDate === 'tomorrow') {
-        return new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    }
-    return now;
-};
+import {
+    addDays,
+    dayKeyToDate,
+    dayNumber,
+    dayRange,
+    REQUIRED_PILLARS,
+    resolveTimeZone,
+    SPRINT_DAYS,
+    sprintToday,
+    storedDayKey
+} from '../lib/days';
 
 export const createDay = authed('Internal server error', async ( req, res, userId ) => {
         const { cycleId, targetDate } = req.body ?? {};
+        const timeZone = resolveTimeZone(req.headers['x-timezone']);
 
-        const activeCycle = cycleId
-            ? await prisma.cycle.findFirst({
-                  where: { id: cycleId, userId }
-              })
-            : await prisma.cycle.findFirst({
-                  where: {
-                      userId,
-                      isActive: true,
-                      endDate: { gte: new Date() }
-                  },
-                  orderBy: { createdAt: 'desc' }
-              });
+        let activeCycle = null;
+        let todayKey: string | null = null;
 
-        if ( !activeCycle ) {
+        if ( cycleId ) {
+            activeCycle = await prisma.cycle.findFirst({
+                where: { id: cycleId, userId }
+            });
+            if ( activeCycle ) {
+                todayKey = sprintToday(activeCycle.startDate, timeZone);
+            }
+        } else {
+            const active = await findActiveCycle(userId, timeZone);
+            activeCycle = active?.cycle ?? null;
+            todayKey = active?.todayKey ?? null;
+        }
+
+        if ( !activeCycle || !todayKey ) {
             return res.status( 400 ).json({
                 success: false,
                 message: 'No active cycle found'
             });
         }
 
-        const dateObj = resolveTargetDate(targetDate === 'tomorrow' ? 'tomorrow' : 'today');
-        const { startOfDay, endOfDay } = getUtcDayBounds(dateObj);
+        const targetKey = targetDate === 'tomorrow' ? addDays(todayKey, 1) : todayKey;
+        const range = dayRange(targetKey);
 
         const existingDay = await prisma.dailyLog.findFirst({
             where: {
                 userId,
                 cycleId: activeCycle.id,
-                date: {
-                    gte: startOfDay,
-                    lte: endOfDay
-                }
+                date: range
             },
             include: { plans: true }
         });
@@ -66,7 +63,7 @@ export const createDay = authed('Internal server error', async ( req, res, userI
         const day = await prisma.dailyLog.create({
             data: {
                 userId,
-                date: dateObj,
+                date: dayKeyToDate(targetKey),
                 cycleId: activeCycle.id
             },
             include: { plans: true }
@@ -118,35 +115,22 @@ export const updateDay = authed('Internal server error', async ( req, res, userI
 
         // Enforce Close Day Gatekeeper when closing a day
         if ( isClosed === true && !existingDay.isClosed && !forceClose ) {
-            const cycleStartMs = existingDay.cycle.startDate.getTime();
-            const dayNumFromLog = Math.floor((existingDay.date.getTime() - cycleStartMs) / (1000 * 60 * 60 * 24)) + 1;
-            const dayNumFromNow = Math.floor((Date.now() - cycleStartMs) / (1000 * 60 * 60 * 24)) + 1;
+            const startKey = storedDayKey(existingDay.cycle.startDate);
+            const logKey = storedDayKey(existingDay.date);
+            const dayNumFromLog = dayNumber(startKey, logKey);
 
-            const tomorrowDate = new Date(existingDay.date.getTime() + 24 * 60 * 60 * 1000);
-            const { startOfDay: tomorrowStart, endOfDay: tomorrowEnd } = getUtcDayBounds(tomorrowDate);
-
-            const isFinalDay =
-                dayNumFromLog >= 31 ||
-                dayNumFromNow >= 31 ||
-                tomorrowStart.getTime() >= existingDay.cycle.endDate.getTime();
+            const isFinalDay = dayNumFromLog >= SPRINT_DAYS;
 
             if ( !isFinalDay ) {
-                const [tomorrowLog, totalCategoriesCount] = await Promise.all([
-                    prisma.dailyLog.findFirst({
-                        where: {
-                            userId,
-                            cycleId: existingDay.cycleId,
-                            date: {
-                                gte: tomorrowStart,
-                                lte: tomorrowEnd
-                            }
-                        },
-                        include: { plans: true }
-                    }),
-                    prisma.habitCategory.count()
-                ]);
-
-                const requiredPillars = Math.min(8, totalCategoriesCount || 8);
+                const nextKey = addDays(logKey, 1);
+                const tomorrowLog = await prisma.dailyLog.findFirst({
+                    where: {
+                        userId,
+                        cycleId: existingDay.cycleId,
+                        date: dayRange(nextKey)
+                    },
+                    include: { plans: true }
+                });
 
                 const plannedPillarsCount = new Set(
                     (tomorrowLog?.plans ?? [])
@@ -154,15 +138,15 @@ export const updateDay = authed('Internal server error', async ( req, res, userI
                         .map((p) => p.categoryId)
                 ).size;
 
-                if ( plannedPillarsCount < requiredPillars ) {
+                if ( plannedPillarsCount < REQUIRED_PILLARS ) {
                     return res.status( 400 ).json({
                         success: false,
-                        message: "Cannot close today until you have planned tomorrow's 8 pillars.",
+                        message: 'Plan at least 3 pillars for the next day before closing this one.',
                         plannedPillarsCount,
-                        requiredPillars,
+                        requiredPillars: REQUIRED_PILLARS,
                         data: {
                             plannedPillarsCount,
-                            requiredPillars
+                            requiredPillars: REQUIRED_PILLARS
                         }
                     });
                 }

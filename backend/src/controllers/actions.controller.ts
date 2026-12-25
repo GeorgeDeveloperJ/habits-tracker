@@ -1,6 +1,7 @@
 import { prisma } from '../config/db';
+import { findActiveCycle } from '../lib/activeCycle';
 import { authed } from '../lib/authed';
-import { getUtcDayBounds, resolveTargetDate } from './day.controller';
+import { addDays, dayKeyToDate, dayRange, resolveTimeZone } from '../lib/days';
 
 export const createAction = authed('Error creating action', async ( req, res, userId ) => {
         const { categoryId, description, targetDate, logId } = req.body ?? {};
@@ -43,33 +44,13 @@ export const createAction = authed('Error creating action', async ( req, res, us
 
             targetLog = foundLog;
         } else {
-            const dateObj = resolveTargetDate(targetDate === 'tomorrow' ? 'tomorrow' : 'today');
-            const { startOfDay, endOfDay } = getUtcDayBounds(dateObj);
+            const timeZone = resolveTimeZone(req.headers['x-timezone']);
 
-            const [category, activeCycle] = await Promise.all([
+            const [category, active] = await Promise.all([
                 prisma.habitCategory.findUnique({
                     where: { id: trimmedCategoryId }
                 }).catch(() => null),
-                prisma.cycle.findFirst({
-                    where: {
-                        userId,
-                        isActive: true,
-                        endDate: { gte: new Date() }
-                    },
-                    orderBy: { createdAt: 'desc' },
-                    include: {
-                        logs: {
-                            where: {
-                                userId,
-                                date: {
-                                    gte: startOfDay,
-                                    lte: endOfDay
-                                }
-                            },
-                            take: 1
-                        }
-                    }
-                })
+                findActiveCycle(userId, timeZone)
             ]);
 
             if ( !category ) {
@@ -79,15 +60,22 @@ export const createAction = authed('Error creating action', async ( req, res, us
                 });
             }
 
-            if ( activeCycle ) {
-                targetLog = activeCycle.logs[0] ?? null;
+            if ( active ) {
+                const targetKey = targetDate === 'tomorrow' ? addDays(active.todayKey, 1) : active.todayKey;
+                targetLog = await prisma.dailyLog.findFirst({
+                    where: {
+                        userId,
+                        cycleId: active.cycle.id,
+                        date: dayRange(targetKey)
+                    }
+                });
 
                 if ( !targetLog ) {
                     targetLog = await prisma.dailyLog.create({
                         data: {
                             userId,
-                            cycleId: activeCycle.id,
-                            date: dateObj,
+                            cycleId: active.cycle.id,
+                            date: dayKeyToDate(targetKey),
                             isClosed: false
                         }
                     });

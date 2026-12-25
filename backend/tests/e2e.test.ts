@@ -666,10 +666,10 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
         assert.equal(prog.body.data.stats.totalActions, 0);
       });
 
-      it('T1-DAY-05: PATCH /api/days/:id closes today once all 8 pillars are planned for tomorrow', async () => {
+      it('T1-DAY-05: PATCH /api/days/:id closes today once 3 pillars are planned for tomorrow', async () => {
         const user = await registerTestUser('t1_day_close');
         await apiRequest('/api/cycles', { method: 'POST', token: user.token });
-        for (const cat of categories) {
+        for (const cat of categories.slice(0, 3)) {
           await apiRequest('/api/actions', {
             method: 'POST',
             token: user.token,
@@ -1012,7 +1012,7 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
         assert.equal(emptyDesc.status, 400);
       });
 
-      it('T2-DAY-04: PATCH /api/days/:id rejects closing today with <8 tomorrow pillars (0/8 and 7/8)', async () => {
+      it('T2-DAY-04: PATCH /api/days/:id rejects closing today with <3 tomorrow pillars (0/3 and 2/3)', async () => {
         const user = await registerTestUser('t2_gatekeeper');
         await apiRequest('/api/cycles', { method: 'POST', token: user.token });
         const prog0 = await apiRequest<{ data: { todayLog: { id: string } } }>(
@@ -1030,16 +1030,16 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
         });
         assert.equal(close0.status, 400);
         assert.equal(close0.body.data.plannedPillarsCount, 0);
-        assert.equal(close0.body.data.requiredPillars, 8);
+        assert.equal(close0.body.data.requiredPillars, 3);
 
-        for (let i = 0; i < 7; i++) {
+        for (let i = 0; i < 2; i++) {
           await apiRequest('/api/actions', {
             method: 'POST',
             token: user.token,
             body: { categoryId: categories[i].id, description: `Plan ${i}`, targetDate: 'tomorrow' },
           });
         }
-        const close7 = await apiRequest<{
+        const close2 = await apiRequest<{
           success: boolean;
           data: { plannedPillarsCount: number; requiredPillars: number };
         }>(`/api/days/${prog0.body.data.todayLog.id}`, {
@@ -1047,8 +1047,8 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
           token: user.token,
           body: { isClosed: true },
         });
-        assert.equal(close7.status, 400);
-        assert.equal(close7.body.data.plannedPillarsCount, 7);
+        assert.equal(close2.status, 400);
+        assert.equal(close2.body.data.plannedPillarsCount, 2);
       });
 
       it('T2-DAY-05: POST /api/days rejects invalid targetDate and invalid cycleId format with 400', async () => {
@@ -1370,7 +1370,7 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       assert.equal(progFinal.body.data.stats.todayCompletedCount, 6);
     });
 
-    it('T4-SCEN-02: Proactive Evening Loop & Close Day Gatekeeper (3/8 blocked -> 8/8 unlocked -> locked)', async () => {
+    it('T4-SCEN-02: Proactive Evening Loop & Close Day Gatekeeper (2/3 blocked -> 3/3 unlocked -> locked)', async () => {
       const user = await registerTestUser('t4_evening');
       await apiRequest('/api/cycles', { method: 'POST', token: user.token });
 
@@ -1380,8 +1380,8 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
       );
       const todayLogId = progStart.body.data.todayLog.id;
 
-      // Plan 3 of 8 tomorrow pillars
-      for (let i = 0; i < 3; i++) {
+      // Plan 2 of 3 required tomorrow pillars
+      for (let i = 0; i < 2; i++) {
         await apiRequest('/api/actions', {
           method: 'POST',
           token: user.token,
@@ -1402,11 +1402,11 @@ describe('Proactive 31-Day Habit Tracker — 4-Tier E2E & Multi-Tenant Test Suit
         body: { isClosed: true },
       });
       assert.equal(blocked.status, 400);
-      assert.equal(blocked.body.data.plannedPillarsCount, 3);
+      assert.equal(blocked.body.data.plannedPillarsCount, 2);
 
-      // Plan remaining 5 pillars
+      // Plan remaining 6 pillars so tomorrow still has all 8
       const tomorrowIds: string[] = [];
-      for (let i = 3; i < 8; i++) {
+      for (let i = 2; i < 8; i++) {
         const res = await apiRequest<{ data: { id: string } }>('/api/actions', {
           method: 'POST',
           token: user.token,

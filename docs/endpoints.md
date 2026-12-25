@@ -29,6 +29,16 @@ Retrieves the running status of the Habit Tracker backend service.
 
 Send the session token as `Authorization: Bearer <token>` on authenticated requests. Requests that send an email accept a `language` of `en` or `es` and default to English.
 
+Send the user's IANA timezone name in the `X-Timezone` header (for example `America/New_York`) on sprint, day, action, and progress requests. Missing or invalid values fall back to `UTC`.
+
+### Day & Sprint Rules
+
+- A **day key** is a calendar date (`YYYY-MM-DD`). Existing stored timestamps are interpreted by their UTC date; new sprints and daily logs are stored as midnight UTC of the caller's local day key.
+- Day numbers start at `1` on `Cycle.startDate`. A sprint is active for `31` calendar days; once today's day number exceeds `31`, it is no longer returned as the current sprint. If the caller's local day is earlier than `startDate`, today is clamped to `startDate`.
+- Closing a day requires at least `3` different pillars planned for the next day (`stats.requiredPillars`). Day `31` requires none. The final-day exception depends only on the day being closed.
+- A **perfect day** is a closed day whose own plan covered all `8` pillars.
+- Current streaks run back from today; if today does not count yet (not closed and no completed goal), they run back from yesterday. Any missing calendar day breaks a streak. For ended sprints queried by ID, streaks are calculated as of day `31`. Pillar streaks ignore an unfinished goal on today.
+
 ### Register and sign in
 
 Send `{ email, password, language? }` to `POST /api/auth/register` to start signup. A successful request returns `202 Accepted` with a verification challenge. The user is created after verification.
@@ -187,9 +197,30 @@ Calculates completion rates and aggregates daily logs for the currently active c
           "cycleId": "e8a93e3d-6bd3-4f9e-bc43-9844e1a0b3f5",
           "currentDayNumber": 1,
           "daysLogged": 1,
+          "closedDays": 0,
+          "perfectDays": 0,
+          "requiredPillars": 3,
           "completedActions": 2,
-          "overallCompletionRate": 67
+          "overallCompletionRate": 67,
+          "currentStreak": 1,
+          "bestStreak": 1
         },
+        "yesterdayLog": null,
+        "dailySeries": [
+          {
+            "dayNumber": 1,
+            "date": "2026-06-06T00:00:00.000Z",
+            "logId": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
+            "isClosed": false,
+            "isToday": true,
+            "isTomorrow": false,
+            "isPerfect": false,
+            "planned": 3,
+            "completed": 2,
+            "skipped": 1,
+            "completionRate": 67
+          }
+        ],
         "logs": [
           {
             "id": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
