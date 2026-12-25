@@ -1,6 +1,6 @@
 # Kraken Habits: cleanup, correct days, and an easier sprint
 
-Status: waiting for approval
+Status: approved 2026-12-25
 Date: 2026-12-25
 
 ## Why
