@@ -231,6 +231,13 @@ export const repeatToday = authed('Internal server error', async ( req, res, use
                 include: { plans: true }
             });
 
+            if ( tomorrowLog?.isClosed ) {
+                return {
+                    status: 400 as const,
+                    message: 'Cannot add or modify actions on a closed day'
+                };
+            }
+
             const seenCategories = new Set(
                 (tomorrowLog?.plans ?? [])
                     .filter((p) => typeof p.description === 'string' && p.description.trim().length > 0)

@@ -304,4 +304,66 @@ describe('POST /api/days/repeat', () => {
     const bPlans = bTomorrowLogs.flatMap((l) => l.plans);
     assert.equal(bPlans.length, 0);
   });
+
+  it('returns 400 when tomorrow log is already closed', async () => {
+    const user = await registerTestUser('repeat_closed_tomorrow');
+    const tz = 'UTC';
+    const startRes = await apiRequest<{ success: boolean; data: CycleData }>('/api/cycles', {
+      method: 'POST',
+      token: user.token,
+      headers: { 'X-Timezone': tz },
+    });
+    assert.equal(startRes.status, 201);
+    const cycleId = startRes.body.data.id;
+
+    // Add a goal for today
+    const actionRes = await apiRequest<{ success: boolean; data: ActionData }>('/api/actions', {
+      method: 'POST',
+      token: user.token,
+      headers: { 'X-Timezone': tz },
+      body: {
+        categoryId: categories[0].id,
+        description: 'Today goal before closed tomorrow',
+        targetDate: 'today',
+      },
+    });
+    assert.equal(actionRes.status, 201);
+
+    // Create tomorrow's log and force-close it
+    const tomorrowDayRes = await apiRequest<{ success: boolean; data: { id: string } }>('/api/days', {
+      method: 'POST',
+      token: user.token,
+      headers: { 'X-Timezone': tz },
+      body: {
+        cycleId,
+        targetDate: 'tomorrow',
+      },
+    });
+    assert.equal(tomorrowDayRes.status, 201);
+
+    const closeRes = await apiRequest<{ success: boolean }>(`/api/days/${tomorrowDayRes.body.data.id}`, {
+      method: 'PATCH',
+      token: user.token,
+      headers: { 'X-Timezone': tz },
+      body: { isClosed: true, forceClose: true },
+    });
+    assert.equal(closeRes.status, 200);
+
+    const repeatRes = await apiRequest<RepeatResponse>('/api/days/repeat', {
+      method: 'POST',
+      token: user.token,
+      headers: { 'X-Timezone': tz },
+    });
+    assert.equal(repeatRes.status, 400);
+    assert.equal(repeatRes.body.success, false);
+    assert.equal(repeatRes.body.message, 'Cannot add or modify actions on a closed day');
+
+    const tomorrowLogs = await prisma.dailyLog.findMany({
+      where: {
+        id: tomorrowDayRes.body.data.id,
+      },
+      include: { plans: true },
+    });
+    assert.equal(tomorrowLogs[0].plans.length, 0);
+  });
 });

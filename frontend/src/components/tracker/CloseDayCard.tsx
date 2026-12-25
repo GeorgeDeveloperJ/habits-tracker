@@ -42,6 +42,7 @@ export const CloseDayCard: React.FC<CloseDayCardProps> = ({ writes }) => {
   const canRepeatToday =
     isTodayOnScreen &&
     currentDayNumber < 31 &&
+    !tomorrowLog?.isClosed &&
     todayPlannedCategoryIds.some((id) => !tomorrowPlannedCategoryIds.has(id));
 
   return (

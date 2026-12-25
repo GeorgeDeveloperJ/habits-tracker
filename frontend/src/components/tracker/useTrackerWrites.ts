@@ -45,6 +45,7 @@ interface UseTrackerWritesOptions {
 export function useTrackerWrites({ canMutateDisplayedDay, onDraftSaved }: UseTrackerWritesOptions) {
   const {
     activeCycle,
+    yesterdayLog,
     todayLog,
     tomorrowLog,
     saveGoal,
@@ -186,7 +187,11 @@ export function useTrackerWrites({ canMutateDisplayedDay, onDraftSaved }: UseTra
   };
 
   const handleToggle: TrackerWrites['toggle'] = async (action) => {
-    if (!canMutateDisplayedDay || pendingWrite || writing.current) return;
+    const canToggle =
+      action.logId === yesterdayLog?.id
+        ? !yesterdayLog.isClosed
+        : canMutateDisplayedDay;
+    if (!canToggle || pendingWrite || writing.current) return;
     await run({
       write: () => editGoal(action.id, { isCompleted: !action.isCompleted }),
       matches: (snapshot) =>
