@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useHabits } from '../context/useHabits';
 import { fetchCycleHistory, fetchCycleProgress, type CycleHistoryPage, type CycleProgressResponse } from '../services/api';
+import { formatStoredDay, sprintLastDay } from '../lib/dates';
 import { getPillarMeta } from '../lib/pillars';
 import {
   CapsuleBarChart,
@@ -216,10 +217,10 @@ export default function AnalyticsDashboard() {
   }
 
   const dateRangeLabel = stats
-    ? `${new Date(stats.startDate).toLocaleDateString(locale, {
+    ? `${formatStoredDay(stats.startDate, locale, {
         month: 'short',
         day: 'numeric',
-      })} – ${new Date(stats.endDate).toLocaleDateString(locale, {
+      })} – ${formatStoredDay(sprintLastDay(stats.startDate), locale, {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -262,7 +263,7 @@ export default function AnalyticsDashboard() {
               {activeCycle && <option value="current">{t("Current Active Sprint")}</option>}
               {cycleHistory.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {t('Sprint starting {0}', new Date(c.startDate).toLocaleDateString(locale))}
+                  {t('Sprint starting {0}', formatStoredDay(c.startDate, locale))}
                   {c.isActive ? t(" · Active") : ''}
                 </option>
               ))}
@@ -391,9 +392,19 @@ export default function AnalyticsDashboard() {
                       stats?.canCloseToday ? 'text-complete' : 'text-amber'
                     }`}
                   >
-                    {stats?.canCloseToday
-                      ? t("Ready to close today & lock tomorrow")
-                      : t("Plan all 8 pillars to unlock day close")}
+                    {!stats
+                      ? t('Plan {0} more to close the day', Math.max(0, totalPillars - tomorrowPlannedCount))
+                      : !stats.canCloseToday
+                      ? t(
+                          'Plan {0} more to close the day',
+                          Math.max(0, stats.requiredPillars - tomorrowPlannedCount)
+                        )
+                      : tomorrowPlannedCount < totalPillars
+                      ? t(
+                          'Ready to close. Plan {0} more for a perfect day.',
+                          totalPillars - tomorrowPlannedCount
+                        )
+                      : t('Ready to close. Tomorrow has all 8 pillars.')}
                   </p>
                 </div>
 
@@ -657,8 +668,7 @@ export default function AnalyticsDashboard() {
               daysLogged: stats?.daysLogged ?? 0,
               bestStreak: stats?.bestStreak ?? 0,
               overallRate,
-              hasPerfectGatekeeper:
-                tomorrowPlannedCount >= totalPillars || (stats?.closedDays ?? 0) >= 1,
+              hasPerfectGatekeeper: (stats?.perfectDays ?? 0) >= 1,
               completedCyclesCount: cycleHistory.filter((c) => !c.isActive).length,
             }}
           />

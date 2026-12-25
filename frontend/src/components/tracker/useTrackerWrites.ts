@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useHabits } from '../../context/useHabits';
 import { runTrackerWrite } from '../../context/trackerWrite';
 import type { Message } from '../../i18n/messages';
-import type { CycleProgressResponse, PlannedAction } from '../../services/api';
+import { localDayKey } from '../../lib/dates';
+import type { CycleProgressResponse, DailyLog, PlannedAction } from '../../services/api';
 
 export interface TrackerFeedbackState {
   type: 'success' | 'error';
@@ -32,7 +33,7 @@ export interface TrackerWrites {
   toggle(action: PlannedAction): Promise<void>;
   edit(action: PlannedAction, text: string): Promise<boolean>; // true when editing should end
   remove(actionId: string): Promise<void>;
-  closeDay(): Promise<void>;
+  closeDay(log: DailyLog, savedMessage: Message, ...values: (string | number)[]): Promise<void>;
   startNextSprint(): Promise<void>;
 }
 
@@ -44,13 +45,12 @@ interface UseTrackerWritesOptions {
 export function useTrackerWrites({ canMutateDisplayedDay, onDraftSaved }: UseTrackerWritesOptions) {
   const {
     activeCycle,
-    progress,
     todayLog,
     tomorrowLog,
     saveGoal,
     editGoal,
     removeGoal,
-    closeToday,
+    closeDay,
     startSprint,
     refreshProgress,
   } = useHabits();
@@ -59,14 +59,13 @@ export function useTrackerWrites({ canMutateDisplayedDay, onDraftSaved }: UseTra
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pendingWrite, setPendingWrite] = useState<PendingTrackerWrite | null>(null);
   const [refreshingStatus, setRefreshingStatus] = useState(false);
-  const [draftDay, setDraftDay] = useState(() => new Date().toISOString().slice(0, 10));
+  const [draftDay, setDraftDay] = useState(() => localDayKey());
   const [rollover, setRollover] = useState<string | null>(null);
   const [isWritingAction, setIsWritingAction] = useState(false);
   const [isClosingDay, setIsClosingDay] = useState(false);
   const [isRollingOver, setIsRollingOver] = useState(false);
   const [feedback, setFeedback] = useState<TrackerFeedbackState | null>(null);
 
-  const currentDayNumber = progress?.stats?.currentDayNumber ?? 1;
   const busy = Boolean(pendingWrite) || isWritingAction || isClosingDay || isRollingOver;
 
   useEffect(() => {
@@ -163,31 +162,21 @@ export function useTrackerWrites({ canMutateDisplayedDay, onDraftSaved }: UseTra
   const handleSaveGoal: TrackerWrites['saveGoal'] = async (categoryId, targetDate, rawText) => {
     const text = rawText.trim();
     if (!text || pendingWrite || writing.current) return;
-    const utcNow = new Date();
-    const currentUtcDay = utcNow.toISOString().slice(0, 10);
-    if (draftDay !== currentUtcDay) {
-      setRollover(currentUtcDay);
+    const currentDay = localDayKey();
+    if (draftDay !== currentDay) {
+      setRollover(currentDay);
       return;
     }
     const targetLog = targetDate === 'today' ? todayLog : tomorrowLog;
-    const intendedDay = new Date(utcNow.getTime() + (targetDate === 'tomorrow' ? 86_400_000 : 0))
-      .toISOString()
-      .slice(0, 10);
 
     await run({
-      write: () =>
-        saveGoal(
-          categoryId,
-          text,
-          targetDate,
-          targetLog?.date.startsWith(intendedDay) ? targetLog.id : undefined
-        ),
-      matches: (snapshot) =>
-        snapshot.logs.some(
-          (log) =>
-            log.date.startsWith(intendedDay) &&
-            log.plans.some((plan) => plan.categoryId === categoryId && plan.description === text)
-        ),
+      write: () => saveGoal(categoryId, text, targetDate, targetLog?.id),
+      matches: (snapshot) => {
+        const log = targetDate === 'today' ? snapshot.todayLog : snapshot.tomorrowLog;
+        return Boolean(
+          log?.plans.some((plan) => plan.categoryId === categoryId && plan.description === text)
+        );
+      },
       errorMessage: 'Unable to save goal.',
       onSaved: () => {
         onDraftSaved(categoryId, targetDate, text);
@@ -244,15 +233,14 @@ export function useTrackerWrites({ canMutateDisplayedDay, onDraftSaved }: UseTra
     });
   };
 
-  const handleCloseDay: TrackerWrites['closeDay'] = async () => {
-    if (!todayLog || pendingWrite || writing.current) return;
+  const handleCloseDay: TrackerWrites['closeDay'] = async (log, savedMessage, ...values) => {
+    if (pendingWrite || writing.current) return;
     await execute(
       {
-        write: () => closeToday(false),
-        matches: (snapshot) => snapshot.logs.some((log) => log.id === todayLog.id && log.isClosed),
+        write: () => closeDay(log.id),
+        matches: (snapshot) => snapshot.logs.some((item) => item.id === log.id && item.isClosed),
         errorMessage: 'Unable to close the day.',
-        onSaved: () =>
-          showToast('success', 'Day {0} closed & tomorrow locked!', String(currentDayNumber).padStart(2, '0')),
+        onSaved: () => showToast('success', savedMessage, ...values),
       },
       'close'
     );

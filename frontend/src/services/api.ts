@@ -68,6 +68,8 @@ export interface CycleStats {
   todayPlannedCount: number;
   todayCompletedCount: number;
   tomorrowPlannedCount: number;
+  requiredPillars: number;
+  perfectDays: number;
   canCloseToday: boolean;
 }
 
@@ -93,6 +95,7 @@ export interface DailySeriesPoint {
   completed: number;
   skipped: number;
   completionRate: number;
+  isPerfect: boolean;
 }
 
 export interface RecentActivityItem {
@@ -110,6 +113,7 @@ export interface RecentActivityItem {
 export interface CycleProgressResponse {
   stats: CycleStats;
   logs: DailyLog[];
+  yesterdayLog: DailyLog | null;
   todayLog: DailyLog | null;
   tomorrowLog: DailyLog | null;
   pillarStats: PillarStat[];
@@ -264,6 +268,7 @@ export const fetchCycleProgress = async (
     return {
       stats: payload.stats,
       logs: payload.logs ?? [],
+      yesterdayLog: payload.yesterdayLog ?? null,
       todayLog: payload.todayLog ?? null,
       tomorrowLog: payload.tomorrowLog ?? null,
       pillarStats: payload.pillarStats ?? [],

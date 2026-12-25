@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import type {
   Cycle,
   CycleProgressResponse,
-  DailyLog,
   HabitCategory,
   InitialGoalInput,
 } from '../services/api';
@@ -20,24 +19,6 @@ import {
 } from '../services/api';
 import { useAuthStore } from '../store/authStore';
 import { HabitContext, type HabitContextType } from './useHabits';
-
-const findLogForUtcOffset = (logs: DailyLog[] | undefined, offsetDays = 0): DailyLog | null => {
-  if (!logs?.length) return null;
-  const target = new Date(Date.now() + offsetDays * 86_400_000);
-  const targetYear = target.getUTCFullYear();
-  const targetMonth = target.getUTCMonth();
-  const targetDate = target.getUTCDate();
-  return (
-    logs.find((log) => {
-      const d = new Date(log.date);
-      return (
-        d.getUTCFullYear() === targetYear &&
-        d.getUTCMonth() === targetMonth &&
-        d.getUTCDate() === targetDate
-      );
-    }) ?? null
-  );
-};
 
 async function fetchAllHabitState(cachedCategories?: HabitCategory[]) {
   const [categoriesData, cycleData, initialProgressData] = await Promise.all([
@@ -209,17 +190,9 @@ export const HabitProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const effectiveError = token ? error : null;
   const loading = Boolean(token) && (refreshing || loadedToken !== token);
 
-  const todayLog = useMemo(() => {
-    if (!effectiveProgress) return null;
-    if (effectiveProgress.todayLog) return effectiveProgress.todayLog;
-    return findLogForUtcOffset(effectiveProgress.logs, 0);
-  }, [effectiveProgress]);
-
-  const tomorrowLog = useMemo(() => {
-    if (!effectiveProgress) return null;
-    if (effectiveProgress.tomorrowLog) return effectiveProgress.tomorrowLog;
-    return findLogForUtcOffset(effectiveProgress.logs, 1);
-  }, [effectiveProgress]);
+  const yesterdayLog = effectiveProgress?.yesterdayLog ?? null;
+  const todayLog = effectiveProgress?.todayLog ?? null;
+  const tomorrowLog = effectiveProgress?.tomorrowLog ?? null;
 
   const selectedDayLog = useMemo(() => {
     if (effectiveSelectedDay === null) {
@@ -232,21 +205,16 @@ export const HabitProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return effectiveProgress?.logs?.find((log) => log.id === matchingSeries.logId) ?? null;
   }, [effectiveProgress, effectiveSelectedDay, todayLog]);
 
-  const closeToday = useCallback(
-    async (forceClose = false) => {
-      if (!todayLog) {
-        throw new Error('No active log found for today.');
-      }
-      await closeDailyLog(todayLog.id, true, forceClose);
-    },
-    [todayLog]
-  );
+  const closeDay = useCallback(async (logId: string) => {
+    await closeDailyLog(logId, true);
+  }, []);
 
   const value = useMemo<HabitContextType>(
     () => ({
       categories: effectiveCategories,
       activeCycle: effectiveActiveCycle,
       progress: effectiveProgress,
+      yesterdayLog,
       todayLog,
       tomorrowLog,
       selectedDayNumber: effectiveSelectedDay,
@@ -260,12 +228,13 @@ export const HabitProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       saveGoal,
       editGoal,
       removeGoal,
-      closeToday,
+      closeDay,
     }),
     [
       effectiveCategories,
       effectiveActiveCycle,
       effectiveProgress,
+      yesterdayLog,
       todayLog,
       tomorrowLog,
       effectiveSelectedDay,
@@ -278,7 +247,7 @@ export const HabitProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       saveGoal,
       editGoal,
       removeGoal,
-      closeToday,
+      closeDay,
     ]
   );
 

@@ -42,7 +42,7 @@ export const TrackerNotices: React.FC<TrackerNoticesProps> = ({
       )}
       {rollover && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border p-4">
-          <p>{t('Your drafts were started on {0} UTC. Today is now {1} UTC.', draftDay, rollover)}</p>
+          <p>{t('Your drafts were started on {0}. Today is now {1}.', draftDay, rollover)}</p>
           <Button type="button" onClick={onAcceptRollover}>
             {t('Use drafts for the new day')}
           </Button>

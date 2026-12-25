@@ -138,6 +138,12 @@ const HabitGrid: React.FC = () => {
           currentDayNumber={currentDayNumber}
           totalPillars={totalPillars}
           displayedLog={displayedLog}
+          isPerfect={Boolean(
+            displayedLog &&
+              progress?.dailySeries?.some(
+                (point) => point.logId === displayedLog.id && point.isPerfect
+              )
+          )}
           isInspectingTomorrow={isInspectingTomorrow}
           isInspectingFuture={isInspectingFuture}
           onReturnToToday={() => setSelectedDayNumber(null)}

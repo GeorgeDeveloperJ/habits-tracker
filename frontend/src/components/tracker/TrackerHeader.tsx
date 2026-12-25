@@ -1,6 +1,7 @@
 import React from 'react';
 import { Flame, Loader2, Rocket } from 'lucide-react';
 import { useLanguage } from '../../i18n/useLanguage';
+import { formatStoredDay } from '../../lib/dates';
 import type { Cycle, CycleStats } from '../../services/api';
 import {
   ConcentricRing,
@@ -50,7 +51,7 @@ export const TrackerHeader: React.FC<TrackerHeaderProps> = ({
       {activeCycle && (
         <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 py-2 font-mono-tabular text-[11px] font-medium text-[var(--text-secondary)]">
           <span className="h-1.5 w-1.5 rounded-full bg-complete" />
-          {t('Started')} {new Date(activeCycle.startDate).toLocaleDateString(locale)}
+          {t('Started')} {formatStoredDay(activeCycle.startDate, locale)}
         </div>
       )}
     </div>

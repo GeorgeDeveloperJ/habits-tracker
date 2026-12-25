@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Loader2, Lock } from 'lucide-react';
+import { CheckCircle2, Loader2, Lock, Sparkles } from 'lucide-react';
 import { useHabits } from '../../context/useHabits';
 import { useLanguage } from '../../i18n/useLanguage';
 import { SegmentedBattery } from '../charts/HardwareViz';
@@ -18,7 +18,14 @@ export const CloseDayCard: React.FC<CloseDayCardProps> = ({ writes }) => {
   const currentDayNumber = stats?.currentDayNumber ?? 1;
   const totalPillars = categories.length || 8;
   const tomorrowPlannedCount = stats?.tomorrowPlannedCount ?? 0;
+  const requiredPillars = stats?.requiredPillars ?? 0;
+  const remainingToClose = Math.max(0, requiredPillars - tomorrowPlannedCount);
+  const remainingToPerfect = Math.max(0, totalPillars - tomorrowPlannedCount);
   const canCloseToday = Boolean(stats?.canCloseToday) && !todayLog?.isClosed;
+  const isTodayPerfect = Boolean(
+    todayLog?.isClosed &&
+      progress?.dailySeries?.some((point) => point.logId === todayLog.id && point.isPerfect)
+  );
 
   return (
     <div className="min-w-0 xl:col-span-4 flex flex-col justify-between rounded-[28px] bg-[#121212] p-5 sm:p-6 text-[#F4F4F2] dark:border dark:border-white/[0.06] dark:bg-[#171224] dark:text-[#F7F5FF]">
@@ -28,9 +35,16 @@ export const CloseDayCard: React.FC<CloseDayCardProps> = ({ writes }) => {
             {t('Close Day Gatekeeper')}
           </span>
           {todayLog?.isClosed ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-complete px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#121212]">
-              <Lock className="h-3 w-3" /> {t('CLOSED')}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {isTodayPerfect && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#E6FA72] px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
+                  <Sparkles className="h-3 w-3" /> {t('Perfect day')}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1 rounded-full bg-complete px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#121212]">
+                <Lock className="h-3 w-3" /> {t('CLOSED')}
+              </span>
+            </div>
           ) : (
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold ${
@@ -47,6 +61,12 @@ export const CloseDayCard: React.FC<CloseDayCardProps> = ({ writes }) => {
             ? t('Day {0} is locked', String(currentDayNumber).padStart(2, '0'))
             : currentDayNumber >= 31
             ? t('Final Day 31 ready to close')
+            : !canCloseToday && stats
+            ? t('Plan {0} more to close the day', remainingToClose)
+            : canCloseToday && remainingToPerfect > 0
+            ? t('Ready to close. Plan {0} more for a perfect day.', remainingToPerfect)
+            : canCloseToday
+            ? t('Ready to close. Tomorrow has all 8 pillars.')
             : t('{0} of {1} Pillars Planned for Tomorrow', tomorrowPlannedCount, totalPillars)}
         </p>
 
@@ -69,8 +89,15 @@ export const CloseDayCard: React.FC<CloseDayCardProps> = ({ writes }) => {
         id="close-today-btn"
         type="button"
         variant={canCloseToday ? 'emerald' : 'secondary'}
-        disabled={!canCloseToday || writes.busy}
-        onClick={() => void writes.closeDay()}
+        disabled={!canCloseToday || !todayLog || writes.busy}
+        onClick={() => {
+          if (!todayLog) return;
+          void writes.closeDay(
+            todayLog,
+            'Day {0} closed & tomorrow locked!',
+            String(currentDayNumber).padStart(2, '0')
+          );
+        }}
         className={`mt-5 w-full text-xs ${
           !canCloseToday
             ? 'border border-white/15 bg-white/10 text-white/75 hover:bg-white/10'

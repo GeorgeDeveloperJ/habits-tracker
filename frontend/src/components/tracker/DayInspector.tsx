@@ -9,6 +9,7 @@ interface DayInspectorProps {
   currentDayNumber: number;
   totalPillars: number;
   displayedLog: DailyLog | null;
+  isPerfect?: boolean;
   isInspectingTomorrow: boolean;
   isInspectingFuture: boolean;
   onReturnToToday: () => void;
@@ -19,6 +20,7 @@ export const DayInspector: React.FC<DayInspectorProps> = ({
   currentDayNumber,
   totalPillars,
   displayedLog,
+  isPerfect = false,
   isInspectingTomorrow,
   isInspectingFuture,
   onReturnToToday,
@@ -43,7 +45,7 @@ export const DayInspector: React.FC<DayInspectorProps> = ({
             {displayedLog
               ? isInspectingFuture
                 ? t('{0} / {1} pillars planned', displayedLog.plans.length, totalPillars)
-                : `${t('{0} / {1} actions completed', displayedLog.plans.filter((p) => p.isCompleted).length, displayedLog.plans.length)}${displayedLog.isClosed ? t(' · Day Closed') : ''}`
+                : `${t('{0} / {1} actions completed', displayedLog.plans.filter((p) => p.isCompleted).length, displayedLog.plans.length)}${displayedLog.isClosed ? t(' · Day Closed') : ''}${displayedLog.isClosed && isPerfect ? ` · ${t('Perfect day')}` : ''}`
               : isInspectingFuture
               ? t('No actions planned for this day yet.')
               : t('No actions were logged on this day.')}

@@ -168,7 +168,7 @@ export const SprintMilestonesCard = React.memo<{
       id: 'gatekeeper',
       code: '8/8',
       title: t('Full Gatekeeper'),
-      description: t('Plan all 8 pillars for tomorrow in one lock'),
+      description: t('Close a day with all 8 pillars planned'),
       unlocked: metrics.hasPerfectGatekeeper,
       accent: 'amber',
       glyph: (unlocked) => (

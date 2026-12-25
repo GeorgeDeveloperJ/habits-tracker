@@ -11,6 +11,7 @@ export interface HabitContextType {
   categories: HabitCategory[];
   activeCycle: Cycle | null;
   progress: CycleProgressResponse | null;
+  yesterdayLog: DailyLog | null;
   todayLog: DailyLog | null;
   tomorrowLog: DailyLog | null;
   selectedDayNumber: number | null;
@@ -32,7 +33,7 @@ export interface HabitContextType {
     payload: { description?: string; isCompleted?: boolean }
   ) => Promise<void>;
   removeGoal: (actionId: string) => Promise<void>;
-  closeToday: (forceClose?: boolean) => Promise<void>;
+  closeDay: (logId: string) => Promise<void>;
 }
 
 export const HabitContext = createContext<HabitContextType | undefined>(undefined);
