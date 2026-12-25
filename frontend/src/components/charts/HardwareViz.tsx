@@ -197,7 +197,7 @@ export const CapsuleBarChart = React.memo<CapsuleBarChartProps>(({
       {/* Flat telemetry readout bar */}
       <div className="flex min-h-6 items-center justify-between gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-3.5 py-1 dark:bg-[#120D1D]">
         <span className="min-w-0 truncate font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          {hoveredItem ? hoveredItem.label : t("Telemetry Readout")}
+          {hoveredItem ? hoveredItem.label : t("Stats Readout")}
         </span>
         <span className="shrink-0 font-mono-tabular text-[11px] font-semibold text-[var(--text-primary)]">
           {hoveredItem

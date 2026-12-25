@@ -19,7 +19,7 @@ export default function Tracker() {
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
         <p className="mt-4 font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          {t("Syncing 31-Day Telemetry")}
+          {t("Syncing 31-Day Progress")}
         </p>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           {t("Loading your active sprint and 8 Core Pillars...")}
@@ -35,10 +35,10 @@ export default function Tracker() {
           <Zap className="h-6 w-6" />
         </div>
         <p className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          {t("Telemetry Sync Interrupted")}
+          {t("Progress Sync Interrupted")}
         </p>
         <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-          {t("Unable to load Command Center")}
+          {t("Unable to load Today")}
         </h2>
         <p className="mt-2 max-w-md text-sm text-[var(--text-secondary)]">{translateFeedback(language, error)}</p>
         <Button type="button" onClick={refreshAll} className="mt-6">

@@ -188,7 +188,7 @@ export default function AnalyticsDashboard() {
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
         <p className="mt-4 font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          {t("Aggregating Hardware Telemetry")}
+          {t("Loading Your Stats")}
         </p>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           {t("Computing 8-Pillar balance and 31-day sprint cadence...")}
@@ -208,16 +208,16 @@ export default function AnalyticsDashboard() {
           <Rocket className="h-6 w-6" />
         </div>
         <p className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          {t("Telemetry Standby")}
+          {t("Stats Pending")}
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
           {t("No Sprint Analytics Yet")}
         </h1>
         <p className="mt-2 max-w-md text-sm text-[var(--text-secondary)]">
-          {t("Launch your first 31-day sprint in the Command Center to unlock 8-pillar balance and daily hardware telemetry.")}
+          {t("Start your first 31-day sprint on Today to see your 8-pillar balance and daily stats.")}
         </p>
         <ButtonLink to="/" size="lg" className="mt-6">
-          {t("Go to Sprint Launchpad")}
+          {t("Start a Sprint")}
           <ArrowRight className="h-4 w-4" />
         </ButtonLink>
       </div>
@@ -244,11 +244,11 @@ export default function AnalyticsDashboard() {
             {t("31-Day Sprint Diagnostics · Live Pillar Readout")}
           </p>
           <h1 className="mt-2 text-4xl sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
-            {t("Hardware")}{' '}
+            {t("Progress")}{' '}
             <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#E6FA72] px-3.5 py-1 text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
               <BarChart3 className="h-5 w-5 stroke-[2.3]" />
             </span>{' '}
-            {t("Telemetry")}
+            {t("Stats")}
           </h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             {t("Real-time consistency across your 8 Core Pillars and 31-day sprint cadence.")}
@@ -385,7 +385,7 @@ export default function AnalyticsDashboard() {
               >
                 <div>
                   <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] opacity-65">
-                    {t("Tomorrow Gatekeeper Readiness")}
+                    {t("Ready to Close the Day")}
                   </span>
                   <div className="mt-2 flex items-baseline gap-2">
                     <span className="font-mono-tabular text-3xl font-semibold tracking-[-0.03em]">
@@ -517,7 +517,7 @@ export default function AnalyticsDashboard() {
                 <div>
                   <CardTitle>{t("31-Day Consistency Trend")}</CardTitle>
                   <CardDescription>
-                    {t("Capsule telemetry across logged and projected sprint days")}
+                    {t("Daily progress across logged and upcoming sprint days")}
                   </CardDescription>
                 </div>
 

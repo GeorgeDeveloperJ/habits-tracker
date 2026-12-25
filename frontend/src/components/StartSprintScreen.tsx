@@ -99,7 +99,7 @@ const StartSprintScreen: React.FC = () => {
         <div className="min-w-0 xl:col-span-8 flex flex-col justify-between rounded-[32px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 sm:p-8">
           <div>
             <p className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-              {t("31-Day Sprint Launchpad · 8 Core Pillars")}
+              {t("Start a 31-Day Sprint · 8 Core Pillars")}
             </p>
             <h1 className="mt-2.5 text-4xl sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
               {t("Commit to Your")}{' '}

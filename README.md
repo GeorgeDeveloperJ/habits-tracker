@@ -24,7 +24,7 @@ Traditional habit trackers focus on passive logging—checking a box for what yo
 ## ✨ Core Features
 * **31-Day Sprints:** Build momentum through defined, month-long cycles.
 * **The 8 Core Pillars:** Fixed foundational habits (Learning, Physical Health, Nutrition, Mindfulness, Work/Focus, Finances, Organization, Rest).
-* **Proactive Planning Engine:** You cannot "close" today until you have planned actionable tasks for tomorrow's 8 pillars.
+* **Proactive Planning Engine:** Closing today requires planning at least 3 pillars for tomorrow (Day 31 needs none). Planning all 8 pillars earns a perfect day.
 * **Modern Tech Stack:** Fully typed end-to-end using TypeScript.
 
 ## 🏗️ Architecture

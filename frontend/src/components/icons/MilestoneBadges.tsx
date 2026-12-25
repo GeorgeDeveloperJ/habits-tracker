@@ -167,7 +167,7 @@ export const SprintMilestonesCard = React.memo<{
     {
       id: 'gatekeeper',
       code: '8/8',
-      title: t('Full Gatekeeper'),
+      title: t('All 8 Planned'),
       description: t('Close a day with all 8 pillars planned'),
       unlocked: metrics.hasPerfectGatekeeper,
       accent: 'amber',
@@ -192,7 +192,7 @@ export const SprintMilestonesCard = React.memo<{
     {
       id: 'halfway',
       code: '16D',
-      title: t('Halfway Telemetry'),
+      title: t('Halfway There'),
       description: t('Log 16 days inside a 31-day sprint'),
       unlocked: metrics.daysLogged >= 16 || metrics.closedDays >= 16,
       accent: 'orchid',
@@ -271,7 +271,7 @@ export const SprintMilestonesCard = React.memo<{
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-            {t('Hardware Telemetry Stamps')}
+            {t('Progress Stamps')}
           </p>
           <h2 className="mt-0.5 text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
             {t('Sprint Milestone Badges')}

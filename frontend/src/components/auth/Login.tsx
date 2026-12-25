@@ -50,7 +50,7 @@ export const AuthShowcasePanel = React.memo(function AuthShowcasePanel() {
             <span className="text-xs font-bold tracking-tight">Kraken Habits</span>
           </div>
           <span className="rounded-full bg-[#E6FA72] px-3 py-1 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.14em] text-[#121212] dark:bg-orchid/20 dark:text-orchid">
-            {t("8-Pillar Telemetry")}
+            {t("8-Pillar Progress")}
           </span>
         </div>
 
@@ -109,7 +109,7 @@ export const AuthShowcasePanel = React.memo(function AuthShowcasePanel() {
               <SegmentedBattery
                 total={8}
                 filled={8}
-                label={t("Gatekeeper Lock")}
+                label={t("Close the day")}
                 size="md"
                 variant="contrast"
               />
@@ -232,7 +232,7 @@ export default function Login() {
               <>
                 <div className="mb-7">
                   <p className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                    {t("Command Center Access")}
+                    {t("Sign In to Today")}
                   </p>
                   <h1 className="mt-2 text-4xl sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
                     {t("Welcome")}{' '}
@@ -242,7 +242,7 @@ export default function Login() {
                     {t("back")}
                   </h1>
                   <p className="mt-2.5 text-sm text-[var(--text-secondary)]">
-                    {t("Sign in to execute today's plan and lock tomorrow's 8 pillars.")}
+                    {t("Sign in to execute today's plan and plan tomorrow's 8 pillars.")}
                   </p>
                 </div>
 
@@ -328,7 +328,7 @@ export default function Login() {
                       </>
                     ) : (
                       <>
-                        {t("Enter Command Center")}
+                        {t("Open Today")}
                         <ArrowRight className="h-4 w-4" />
                       </>
                     )}

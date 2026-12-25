@@ -48,8 +48,8 @@ export default function AppLayout() {
   };
 
   const navItems = [
-    { to: '/', label: t("Command Center"), icon: LayoutDashboard, end: true },
-    { to: '/analytics', label: t("Analytics & Telemetry"), icon: BarChart3, end: false },
+    { to: '/', label: t("Today"), icon: LayoutDashboard, end: true },
+    { to: '/analytics', label: t("Stats & Progress"), icon: BarChart3, end: false },
     { to: '/account', label: t("Account"), icon: User, end: false },
   ];
 
@@ -218,7 +218,7 @@ export default function AppLayout() {
                   <span className="h-1.5 w-1.5 rounded-full bg-complete" />
                   {activeCycle
                     ? t("SPRINT DAY {0} / 31", String(currentDay).padStart(2, '0'))
-                    : t("SPRINT LAUNCHPAD")}
+                    : t("START A SPRINT")}
                 </span>
                 {activeCycle && (
                   <span className="hidden xl:inline-flex shrink-0 whitespace-nowrap items-center rounded-full bg-[var(--bg-card)] px-3 py-1 font-mono-tabular text-[11px] font-medium text-[var(--text-secondary)] border border-[var(--border-hairline)]">

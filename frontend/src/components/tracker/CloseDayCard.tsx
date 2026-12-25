@@ -50,7 +50,7 @@ export const CloseDayCard: React.FC<CloseDayCardProps> = ({ writes }) => {
       <div>
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60">
-            {t('Close Day Gatekeeper')}
+            {t('Close the Day')}
           </span>
           {todayLog?.isClosed ? (
             <div className="flex flex-wrap items-center gap-1.5">
@@ -164,7 +164,7 @@ export const CloseDayCard: React.FC<CloseDayCardProps> = ({ writes }) => {
           ) : (
             <>
               <CheckCircle2 className="h-3.5 w-3.5" />
-              {t('Close Today & Lock Tomorrow')}
+              {t('Close Today & Plan Tomorrow')}
             </>
           )}
         </Button>

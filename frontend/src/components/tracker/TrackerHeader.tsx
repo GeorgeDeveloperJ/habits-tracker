@@ -44,7 +44,7 @@ export const TrackerHeader: React.FC<TrackerHeaderProps> = ({
           </span>
         </div>
         <p className="mt-2 text-sm text-[var(--text-secondary)]">
-          {t("Execute today's commitments on the left and lock tomorrow's 8-pillar plan on the right.")}
+          {t("Execute today's commitments on the left and plan tomorrow's 8-pillar goals on the right.")}
         </p>
       </div>
 
@@ -130,10 +130,10 @@ export const TrackerRibbonCard: React.FC<TrackerRibbonCardProps> = ({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-            {t('Sprint Cadence Inspector')}
+            {t('Sprint Progress')}
           </p>
           <h2 className="mt-0.5 text-base font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
-            {t('31-Day Capsule Ribbon')}
+            {t('Your 31 Days')}
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
