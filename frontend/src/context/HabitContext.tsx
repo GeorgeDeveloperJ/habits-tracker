@@ -132,10 +132,6 @@ export const HabitProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   }, [token, applyAllData]);
 
-  const refreshCycle = useCallback(async () => {
-    await loadAllData();
-  }, [loadAllData]);
-
   const progressRequest = useRef(0);
   const refreshProgress = useCallback(async () => {
     if (!token) return null;
@@ -258,7 +254,6 @@ export const HabitProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       setSelectedDayNumber,
       loading,
       error: effectiveError,
-      refreshCycle,
       refreshProgress,
       refreshAll: loadAllData,
       startSprint,
@@ -277,7 +272,6 @@ export const HabitProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       selectedDayLog,
       loading,
       effectiveError,
-      refreshCycle,
       refreshProgress,
       loadAllData,
       startSprint,

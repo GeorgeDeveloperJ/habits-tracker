@@ -238,13 +238,6 @@ export const createDailyLog = async (
   return response.data?.data;
 };
 
-export const fetchDays = async (cycleId?: string): Promise<DailyLog[]> => {
-  const response = await apiClient.get('/days', {
-    params: cycleId ? { cycleId } : undefined,
-  });
-  return response.data?.data ?? [];
-};
-
 export const closeDailyLog = async (
   dayId: string,
   isClosed = true,
@@ -310,13 +303,6 @@ export const updateAction = async (
 ): Promise<PlannedAction> => {
   const response = await apiClient.patch(`/actions/${actionId}`, payload);
   return response.data?.data;
-};
-
-export const toggleActionStatus = async (
-  actionId: string,
-  isCompleted: boolean
-): Promise<PlannedAction> => {
-  return updateAction(actionId, { isCompleted });
 };
 
 export const deleteAction = async (actionId: string): Promise<{ id: string }> => {
