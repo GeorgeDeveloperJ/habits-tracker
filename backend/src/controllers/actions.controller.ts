@@ -1,15 +1,9 @@
-import { Request, Response } from 'express';
 import { prisma } from '../config/db';
-import logger from '../config/logger';
-import { getUtcDayBounds, resolveTargetDate } from './day.controller';
+import { findActiveCycle } from '../lib/activeCycle';
+import { authed } from '../lib/authed';
+import { addDays, dayKeyToDate, dayRange, resolveTimeZone } from '../lib/days';
 
-export const createAction = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
+export const createAction = authed('Error creating action', async ( req, res, userId ) => {
         const { categoryId, description, targetDate, logId } = req.body ?? {};
         const trimmedDescription = typeof description === 'string' ? description.trim() : '';
         const trimmedCategoryId = typeof categoryId === 'string' ? categoryId.trim() : '';
@@ -50,33 +44,13 @@ export const createAction = async ( req: Request, res: Response ) => {
 
             targetLog = foundLog;
         } else {
-            const dateObj = resolveTargetDate(targetDate === 'tomorrow' ? 'tomorrow' : 'today');
-            const { startOfDay, endOfDay } = getUtcDayBounds(dateObj);
+            const timeZone = resolveTimeZone(req.headers['x-timezone']);
 
-            const [category, activeCycle] = await Promise.all([
+            const [category, active] = await Promise.all([
                 prisma.habitCategory.findUnique({
                     where: { id: trimmedCategoryId }
                 }).catch(() => null),
-                prisma.cycle.findFirst({
-                    where: {
-                        userId,
-                        isActive: true,
-                        endDate: { gte: new Date() }
-                    },
-                    orderBy: { createdAt: 'desc' },
-                    include: {
-                        logs: {
-                            where: {
-                                userId,
-                                date: {
-                                    gte: startOfDay,
-                                    lte: endOfDay
-                                }
-                            },
-                            take: 1
-                        }
-                    }
-                })
+                findActiveCycle(userId, timeZone)
             ]);
 
             if ( !category ) {
@@ -86,15 +60,22 @@ export const createAction = async ( req: Request, res: Response ) => {
                 });
             }
 
-            if ( activeCycle ) {
-                targetLog = activeCycle.logs[0] ?? null;
+            if ( active ) {
+                const targetKey = targetDate === 'tomorrow' ? addDays(active.todayKey, 1) : active.todayKey;
+                targetLog = await prisma.dailyLog.findFirst({
+                    where: {
+                        userId,
+                        cycleId: active.cycle.id,
+                        date: dayRange(targetKey)
+                    }
+                });
 
                 if ( !targetLog ) {
                     targetLog = await prisma.dailyLog.create({
                         data: {
                             userId,
-                            cycleId: activeCycle.id,
-                            date: dateObj,
+                            cycleId: active.cycle.id,
+                            date: dayKeyToDate(targetKey),
                             isClosed: false
                         }
                     });
@@ -151,22 +132,9 @@ export const createAction = async ( req: Request, res: Response ) => {
             message: 'Action created successfully',
             data: action
         });
-    } catch ( error ) {
-        logger.error( `Error creating action: ${(error as Error).message}` );
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Error creating action'
-        });
-    }
-};
+});
 
-export const updateAction = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
+export const updateAction = authed('Error updating action', async ( req, res, userId ) => {
         const id = req.params.id as string;
         const { description, isCompleted } = req.body ?? {};
 
@@ -228,24 +196,9 @@ export const updateAction = async ( req: Request, res: Response ) => {
             message: 'Action updated successfully',
             data: action
         });
-    } catch ( error ) {
-        logger.error(`Error updating action: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Error updating action'
-        });
-    }
-};
+});
 
-export const toggleActionStatus = updateAction;
-
-export const deleteAction = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
+export const deleteAction = authed('Error deleting action', async ( req, res, userId ) => {
         const id = req.params.id as string;
 
         const existing = await prisma.plannedAction.findFirst({
@@ -276,11 +229,4 @@ export const deleteAction = async ( req: Request, res: Response ) => {
             message: 'Action deleted successfully',
             data: { id }
         });
-    } catch ( error ) {
-        logger.error(`Error deleting action: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Error deleting action'
-        });
-    }
-};
+});

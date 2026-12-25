@@ -1,15 +1,17 @@
-import { Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../config/db';
-import logger from '../config/logger';
+import { findActiveCycle } from '../lib/activeCycle';
+import { authed } from '../lib/authed';
+import {
+    addDays,
+    dayKeyToDate,
+    localDayKey,
+    resolveTimeZone,
+    SPRINT_DAYS
+} from '../lib/days';
 
-export const startCycle = async ( req: Request, res: Response ) => {
+export const startCycle = authed('Error starting cycle', async ( req, res, userId ) => {
     try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
         const rawGoals = Array.isArray(req.body?.initialGoals) ? req.body.initialGoals : [];
         if (rawGoals.length > 0) {
             const validCategories = await prisma.habitCategory.findMany({
@@ -27,8 +29,10 @@ export const startCycle = async ( req: Request, res: Response ) => {
             }
         }
 
-        const date = new Date();
-        const endDate = new Date(date.getTime() + 31 * 24 * 60 * 60 * 1000);
+        const timeZone = resolveTimeZone(req.headers['x-timezone']);
+        const startKey = localDayKey(timeZone);
+        const date = dayKeyToDate(startKey);
+        const endDate = dayKeyToDate(addDays(startKey, SPRINT_DAYS));
         const goals = new Map<string, string>();
         for (const goal of rawGoals) {
             const categoryId = goal.categoryId.trim();
@@ -75,52 +79,20 @@ export const startCycle = async ( req: Request, res: Response ) => {
             (error.code === 'P2002' || (error.code === 'P2010' && error.meta?.code === '55P03'))) {
             return res.status(409).json({ success: false, message: 'Another cycle start is in progress. Refresh and try again.' });
         }
-        // Database diagnostics can include the user's goal text.
-        const code = error instanceof Prisma.PrismaClientKnownRequestError ? error.code : 'unexpected';
-        logger.error(`Error starting cycle (${code})`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Error starting cycle'
-        });
+        throw error;
     }
-};
+});
 
-export const getCurrentCycle = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
-        const cycle = await prisma.cycle.findFirst({
-            where: {
-                userId,
-                isActive: true,
-                endDate: { gte: new Date() }
-            },
-            orderBy: { createdAt: 'desc' }
-        });
+export const getCurrentCycle = authed('Error fetching current cycle', async ( req, res, userId ) => {
+        const active = await findActiveCycle(userId, resolveTimeZone(req.headers['x-timezone']));
 
         return res.status( 200 ).json({
             success: true,
-            data: cycle
+            data: active?.cycle ?? null
         });
-    } catch ( error ) {
-        logger.error(`Error fetching current cycle: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Error fetching current cycle'
-        });
-    }
-};
+});
 
-export const getCycleHistory = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
+export const getCycleHistory = authed('Error fetching cycle history', async ( req, res, userId ) => {
         const pageSize = 20;
         const cursorId = req.query.cursor;
         if (cursorId !== undefined && (typeof cursorId !== 'string' || cursorId.length > 64)) {
@@ -193,11 +165,4 @@ export const getCycleHistory = async ( req: Request, res: Response ) => {
             data,
             nextCursor: rows.length > pageSize ? cycles[cycles.length - 1].id : null
         });
-    } catch ( error ) {
-        logger.error(`Error fetching cycle history: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Error fetching cycle history'
-        });
-    }
-};
+});

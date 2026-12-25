@@ -68,6 +68,8 @@ export interface CycleStats {
   todayPlannedCount: number;
   todayCompletedCount: number;
   tomorrowPlannedCount: number;
+  requiredPillars: number;
+  perfectDays: number;
   canCloseToday: boolean;
 }
 
@@ -93,6 +95,7 @@ export interface DailySeriesPoint {
   completed: number;
   skipped: number;
   completionRate: number;
+  isPerfect: boolean;
 }
 
 export interface RecentActivityItem {
@@ -110,6 +113,7 @@ export interface RecentActivityItem {
 export interface CycleProgressResponse {
   stats: CycleStats;
   logs: DailyLog[];
+  yesterdayLog: DailyLog | null;
   todayLog: DailyLog | null;
   tomorrowLog: DailyLog | null;
   pillarStats: PillarStat[];
@@ -238,13 +242,6 @@ export const createDailyLog = async (
   return response.data?.data;
 };
 
-export const fetchDays = async (cycleId?: string): Promise<DailyLog[]> => {
-  const response = await apiClient.get('/days', {
-    params: cycleId ? { cycleId } : undefined,
-  });
-  return response.data?.data ?? [];
-};
-
 export const closeDailyLog = async (
   dayId: string,
   isClosed = true,
@@ -255,6 +252,11 @@ export const closeDailyLog = async (
     ...(forceClose ? { forceClose: true } : {}),
   });
   return response.data?.data;
+};
+
+export const repeatToday = async (): Promise<number> => {
+  const response = await apiClient.post<{ success: boolean; data: { copied: number } }>('/days/repeat');
+  return response.data?.data?.copied ?? 0;
 };
 
 // ==========================================
@@ -271,6 +273,7 @@ export const fetchCycleProgress = async (
     return {
       stats: payload.stats,
       logs: payload.logs ?? [],
+      yesterdayLog: payload.yesterdayLog ?? null,
       todayLog: payload.todayLog ?? null,
       tomorrowLog: payload.tomorrowLog ?? null,
       pillarStats: payload.pillarStats ?? [],
@@ -310,13 +313,6 @@ export const updateAction = async (
 ): Promise<PlannedAction> => {
   const response = await apiClient.patch(`/actions/${actionId}`, payload);
   return response.data?.data;
-};
-
-export const toggleActionStatus = async (
-  actionId: string,
-  isCompleted: boolean
-): Promise<PlannedAction> => {
-  return updateAction(actionId, { isCompleted });
 };
 
 export const deleteAction = async (actionId: string): Promise<{ id: string }> => {

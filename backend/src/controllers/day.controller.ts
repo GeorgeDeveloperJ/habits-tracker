@@ -1,63 +1,53 @@
-import { Request, Response } from 'express';
 import { prisma } from '../config/db';
-import logger from '../config/logger';
+import { findActiveCycle } from '../lib/activeCycle';
+import { authed } from '../lib/authed';
+import {
+    addDays,
+    dayKeyToDate,
+    dayNumber,
+    dayRange,
+    REQUIRED_PILLARS,
+    resolveTimeZone,
+    SPRINT_DAYS,
+    sprintToday,
+    storedDayKey
+} from '../lib/days';
 
-export const getUtcDayBounds = (baseDate: Date) => {
-    const startOfDay = new Date(baseDate);
-    startOfDay.setUTCHours(0, 0, 0, 0);
-    const endOfDay = new Date(baseDate);
-    endOfDay.setUTCHours(23, 59, 59, 999);
-    return { startOfDay, endOfDay };
-};
+export const createDay = authed('Internal server error', async ( req, res, userId ) => {
+        const { cycleId, targetDate } = req.body ?? {};
+        const timeZone = resolveTimeZone(req.headers['x-timezone']);
 
-export const resolveTargetDate = (targetDate?: 'today' | 'tomorrow'): Date => {
-    const now = new Date();
-    if (targetDate === 'tomorrow') {
-        return new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    }
-    return now;
-};
+        let activeCycle = null;
+        let todayKey: string | null = null;
 
-export const createDay = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
+        if ( cycleId ) {
+            activeCycle = await prisma.cycle.findFirst({
+                where: { id: cycleId, userId }
+            });
+            if ( activeCycle ) {
+                todayKey = sprintToday(activeCycle.startDate, timeZone);
+            }
+        } else {
+            const active = await findActiveCycle(userId, timeZone);
+            activeCycle = active?.cycle ?? null;
+            todayKey = active?.todayKey ?? null;
         }
 
-        const { cycleId, targetDate } = req.body ?? {};
-
-        const activeCycle = cycleId
-            ? await prisma.cycle.findFirst({
-                  where: { id: cycleId, userId }
-              })
-            : await prisma.cycle.findFirst({
-                  where: {
-                      userId,
-                      isActive: true,
-                      endDate: { gte: new Date() }
-                  },
-                  orderBy: { createdAt: 'desc' }
-              });
-
-        if ( !activeCycle ) {
+        if ( !activeCycle || !todayKey ) {
             return res.status( 400 ).json({
                 success: false,
                 message: 'No active cycle found'
             });
         }
 
-        const dateObj = resolveTargetDate(targetDate === 'tomorrow' ? 'tomorrow' : 'today');
-        const { startOfDay, endOfDay } = getUtcDayBounds(dateObj);
+        const targetKey = targetDate === 'tomorrow' ? addDays(todayKey, 1) : todayKey;
+        const range = dayRange(targetKey);
 
         const existingDay = await prisma.dailyLog.findFirst({
             where: {
                 userId,
                 cycleId: activeCycle.id,
-                date: {
-                    gte: startOfDay,
-                    lte: endOfDay
-                }
+                date: range
             },
             include: { plans: true }
         });
@@ -73,7 +63,7 @@ export const createDay = async ( req: Request, res: Response ) => {
         const day = await prisma.dailyLog.create({
             data: {
                 userId,
-                date: dateObj,
+                date: dayKeyToDate(targetKey),
                 cycleId: activeCycle.id
             },
             include: { plans: true }
@@ -84,22 +74,9 @@ export const createDay = async ( req: Request, res: Response ) => {
             message: 'Daily log created successfully',
             data: day
         });
-    } catch ( error ) {
-        logger.error(`Error creating day: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Internal server error'
-        });
-    }
-};
+});
 
-export const getDays = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
+export const getDays = authed('Internal server error', async ( req, res, userId ) => {
         const cycleId = typeof req.query.cycleId === 'string' ? req.query.cycleId : undefined;
 
         const days = await prisma.dailyLog.findMany({
@@ -115,22 +92,9 @@ export const getDays = async ( req: Request, res: Response ) => {
             success: true,
             data: days
         });
-    } catch ( error ) {
-        logger.error(`Error fetching days: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Internal server error'
-        });
-    }
-};
+});
 
-export const updateDay = async ( req: Request, res: Response ) => {
-    try {
-        const { userId } = req;
-        if ( !userId ) {
-            return res.status(401).json({ success: false, message: 'Unauthorized' });
-        }
-
+export const updateDay = authed('Internal server error', async ( req, res, userId ) => {
         const id = req.params.id as string;
         const { isClosed, forceClose } = req.body ?? {};
 
@@ -151,35 +115,22 @@ export const updateDay = async ( req: Request, res: Response ) => {
 
         // Enforce Close Day Gatekeeper when closing a day
         if ( isClosed === true && !existingDay.isClosed && !forceClose ) {
-            const cycleStartMs = existingDay.cycle.startDate.getTime();
-            const dayNumFromLog = Math.floor((existingDay.date.getTime() - cycleStartMs) / (1000 * 60 * 60 * 24)) + 1;
-            const dayNumFromNow = Math.floor((Date.now() - cycleStartMs) / (1000 * 60 * 60 * 24)) + 1;
+            const startKey = storedDayKey(existingDay.cycle.startDate);
+            const logKey = storedDayKey(existingDay.date);
+            const dayNumFromLog = dayNumber(startKey, logKey);
 
-            const tomorrowDate = new Date(existingDay.date.getTime() + 24 * 60 * 60 * 1000);
-            const { startOfDay: tomorrowStart, endOfDay: tomorrowEnd } = getUtcDayBounds(tomorrowDate);
-
-            const isFinalDay =
-                dayNumFromLog >= 31 ||
-                dayNumFromNow >= 31 ||
-                tomorrowStart.getTime() >= existingDay.cycle.endDate.getTime();
+            const isFinalDay = dayNumFromLog >= SPRINT_DAYS;
 
             if ( !isFinalDay ) {
-                const [tomorrowLog, totalCategoriesCount] = await Promise.all([
-                    prisma.dailyLog.findFirst({
-                        where: {
-                            userId,
-                            cycleId: existingDay.cycleId,
-                            date: {
-                                gte: tomorrowStart,
-                                lte: tomorrowEnd
-                            }
-                        },
-                        include: { plans: true }
-                    }),
-                    prisma.habitCategory.count()
-                ]);
-
-                const requiredPillars = Math.min(8, totalCategoriesCount || 8);
+                const nextKey = addDays(logKey, 1);
+                const tomorrowLog = await prisma.dailyLog.findFirst({
+                    where: {
+                        userId,
+                        cycleId: existingDay.cycleId,
+                        date: dayRange(nextKey)
+                    },
+                    include: { plans: true }
+                });
 
                 const plannedPillarsCount = new Set(
                     (tomorrowLog?.plans ?? [])
@@ -187,15 +138,15 @@ export const updateDay = async ( req: Request, res: Response ) => {
                         .map((p) => p.categoryId)
                 ).size;
 
-                if ( plannedPillarsCount < requiredPillars ) {
+                if ( plannedPillarsCount < REQUIRED_PILLARS ) {
                     return res.status( 400 ).json({
                         success: false,
-                        message: "Cannot close today until you have planned tomorrow's 8 pillars.",
+                        message: 'Plan at least 3 pillars for the next day before closing this one.',
                         plannedPillarsCount,
-                        requiredPillars,
+                        requiredPillars: REQUIRED_PILLARS,
                         data: {
                             plannedPillarsCount,
-                            requiredPillars
+                            requiredPillars: REQUIRED_PILLARS
                         }
                     });
                 }
@@ -218,11 +169,126 @@ export const updateDay = async ( req: Request, res: Response ) => {
             message: 'Daily log updated successfully',
             data: day
         });
-    } catch ( error ) {
-        logger.error(`Error updating day: ${(error as Error).message}`);
-        return res.status( 500 ).json({
-            success: false,
-            message: 'Internal server error'
+});
+
+export const repeatToday = authed('Internal server error', async ( req, res, userId ) => {
+        const timeZone = resolveTimeZone(req.headers['x-timezone']);
+
+        const result = await prisma.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+
+            const cycle = await tx.cycle.findFirst({
+                where: {
+                    userId,
+                    isActive: true
+                },
+                orderBy: { createdAt: 'desc' }
+            });
+
+            if ( !cycle ) {
+                return { status: 400 as const, message: 'No active cycle found' };
+            }
+
+            const startKey = storedDayKey(cycle.startDate);
+            const todayKey = sprintToday(cycle.startDate, timeZone);
+            const currentDayNum = dayNumber(startKey, todayKey);
+
+            if ( currentDayNum > SPRINT_DAYS ) {
+                return { status: 400 as const, message: 'No active cycle found' };
+            }
+
+            if ( currentDayNum >= SPRINT_DAYS ) {
+                return {
+                    status: 400 as const,
+                    message: 'This sprint ends today, so there is nothing to plan for tomorrow.'
+                };
+            }
+
+            const todayLog = await tx.dailyLog.findFirst({
+                where: {
+                    userId,
+                    cycleId: cycle.id,
+                    date: dayRange(todayKey)
+                },
+                include: { plans: true }
+            });
+
+            const todayPlans = (todayLog?.plans ?? []).filter(
+                (p) => typeof p.description === 'string' && p.description.trim().length > 0
+            );
+
+            if ( todayPlans.length === 0 ) {
+                return { status: 200 as const, copied: 0 };
+            }
+
+            const tomorrowKey = addDays(todayKey, 1);
+            let tomorrowLog = await tx.dailyLog.findFirst({
+                where: {
+                    userId,
+                    cycleId: cycle.id,
+                    date: dayRange(tomorrowKey)
+                },
+                include: { plans: true }
+            });
+
+            if ( tomorrowLog?.isClosed ) {
+                return {
+                    status: 400 as const,
+                    message: 'Cannot add or modify actions on a closed day'
+                };
+            }
+
+            const seenCategories = new Set(
+                (tomorrowLog?.plans ?? [])
+                    .filter((p) => typeof p.description === 'string' && p.description.trim().length > 0)
+                    .map((p) => p.categoryId)
+            );
+
+            const toCopy: typeof todayPlans = [];
+            for ( const plan of todayPlans ) {
+                if ( !seenCategories.has(plan.categoryId) ) {
+                    seenCategories.add(plan.categoryId);
+                    toCopy.push(plan);
+                }
+            }
+
+            if ( toCopy.length === 0 ) {
+                return { status: 200 as const, copied: 0 };
+            }
+
+            if ( !tomorrowLog ) {
+                tomorrowLog = await tx.dailyLog.create({
+                    data: {
+                        userId,
+                        cycleId: cycle.id,
+                        date: dayKeyToDate(tomorrowKey)
+                    },
+                    include: { plans: true }
+                });
+            }
+
+            await tx.plannedAction.createMany({
+                data: toCopy.map((plan) => ({
+                    userId,
+                    logId: tomorrowLog.id,
+                    categoryId: plan.categoryId,
+                    description: plan.description,
+                    isCompleted: false
+                }))
+            });
+
+            return { status: 200 as const, copied: toCopy.length };
         });
-    }
-};
+
+        if ( result.status !== 200 ) {
+            return res.status( result.status ).json({
+                success: false,
+                message: result.message
+            });
+        }
+
+        return res.status( 200 ).json({
+            success: true,
+            data: { copied: result.copied }
+        });
+});

@@ -31,11 +31,14 @@ The database is built around 4 main entities:
    - These are pre-seeded into the database and rarely change.
 
 2. **`Cycle` (The Sprint):**
-   - Represents the 31-day tracking period. 
-   - Contains a boolean `isActive` flag to easily query the current ongoing sprint.
+   - Represents the 31-day tracking period.
+   - Contains a boolean `isActive` flag to query the current ongoing sprint.
+   - New sprints store `startDate` as midnight UTC of the caller's local calendar day (`X-Timezone`, falling back to `UTC`) and `endDate` as `startDate + 31 days`. A sprint is active while its local day number is `<= 31`.
 
 3. **`DailyLog` (The Day):**
-   - Represents a single day within an active `Cycle`.
+   - Represents a single calendar day within a `Cycle`.
+   - New logs store `date` as midnight UTC of the target calendar day. Existing records are matched by their UTC calendar date (`YYYY-MM-DD`), so no database migration is required.
+   - Closing a day requires at least `3` different pillars planned for the next day (none on day `31`). A closed day with all `8` pillars planned counts as a **perfect day** (computed on read, not stored).
    - Acts as the container for all specific actions planned for that date.
 
 4. **`PlannedAction` (The Specific Goals):**

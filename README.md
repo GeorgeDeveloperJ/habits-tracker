@@ -24,7 +24,7 @@ Traditional habit trackers focus on passive logging—checking a box for what yo
 ## ✨ Core Features
 * **31-Day Sprints:** Build momentum through defined, month-long cycles.
 * **The 8 Core Pillars:** Fixed foundational habits (Learning, Physical Health, Nutrition, Mindfulness, Work/Focus, Finances, Organization, Rest).
-* **Proactive Planning Engine:** You cannot "close" today until you have planned actionable tasks for tomorrow's 8 pillars.
+* **Proactive Planning Engine:** Closing today requires planning at least 3 pillars for tomorrow (Day 31 needs none). Planning all 8 pillars earns a perfect day.
 * **Modern Tech Stack:** Fully typed end-to-end using TypeScript.
 
 ## 🏗️ Architecture
@@ -35,12 +35,12 @@ This project is structured as a monorepo containing two isolated environments:
 ## 🚀 Getting Started
 
 ### Prerequisites
-* [Node.js](https://nodejs.org/) (v18 or higher)
+* [Node.js](https://nodejs.org/) (v24 or higher)
 * [PostgreSQL](https://www.postgresql.org/) running locally or in the cloud.
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/your-username/habits-tracker.git
+git clone https://github.com/GeorgeDeveloperJ/habits-tracker.git
 cd habits-tracker
 ```
 
@@ -58,7 +58,7 @@ cp .env.example .env
 
 Run the database migrations and seed the 8 core habits:
 ```bash
-npx prisma migrate dev --name init
+npx prisma migrate deploy
 npx prisma db seed
 ```
 Start the development server:

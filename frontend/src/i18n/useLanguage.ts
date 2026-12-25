@@ -12,7 +12,7 @@ function applyLanguage(language: Language) {
   document.documentElement.lang = language;
   document.title = language === 'es'
     ? 'Kraken Habits | Registro de hábitos de 31 días'
-    : 'Kraken Habits | Command Center';
+    : 'Kraken Habits | Today';
 }
 
 const initialLanguage = detectLanguage(globalThis.navigator?.language);

@@ -1,6 +1,7 @@
 import { translatePillarText } from '../i18n/messages';
 import { useLanguage } from '../i18n/useLanguage';
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Activity,
   ArrowRight,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useHabits } from '../context/useHabits';
 import { fetchCycleHistory, fetchCycleProgress, type CycleHistoryPage, type CycleProgressResponse } from '../services/api';
+import { formatStoredDay, sprintLastDay } from '../lib/dates';
 import { getPillarMeta } from '../lib/pillars';
 import {
   CapsuleBarChart,
@@ -36,7 +38,10 @@ import {
 export default function AnalyticsDashboard() {
   const { language, locale, t, formatPercent } = useLanguage();
   const { activeCycle, progress: currentProgress, loading, categories } = useHabits();
-  const [selectedCycleId, setSelectedCycleId] = useState<string>('current');
+  const [searchParams] = useSearchParams();
+  const [selectedCycleId, setSelectedCycleId] = useState<string>(
+    () => searchParams.get('cycle') || 'current'
+  );
   const [historicalState, setHistoricalState] = useState<{
     cycleId: string;
     data: CycleProgressResponse | null;
@@ -183,7 +188,7 @@ export default function AnalyticsDashboard() {
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
         <p className="mt-4 font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          {t("Aggregating Hardware Telemetry")}
+          {t("Loading Your Stats")}
         </p>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
           {t("Computing 8-Pillar balance and 31-day sprint cadence...")}
@@ -192,23 +197,27 @@ export default function AnalyticsDashboard() {
     );
   }
 
-  if (!displayedProgress && history && cycleHistory.length === 0 && !activeCycle) {
+  if (
+    !displayedProgress &&
+    !loadingCycle &&
+    ((history && cycleHistory.length === 0 && !activeCycle) || selectedCycleId !== 'current')
+  ) {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center rounded-[32px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-8 text-center">
         <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E6FA72] text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
           <Rocket className="h-6 w-6" />
         </div>
         <p className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          {t("Telemetry Standby")}
+          {t("Stats Pending")}
         </p>
         <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
           {t("No Sprint Analytics Yet")}
         </h1>
         <p className="mt-2 max-w-md text-sm text-[var(--text-secondary)]">
-          {t("Launch your first 31-day sprint in the Command Center to unlock 8-pillar balance and daily hardware telemetry.")}
+          {t("Start your first 31-day sprint on Today to see your 8-pillar balance and daily stats.")}
         </p>
         <ButtonLink to="/" size="lg" className="mt-6">
-          {t("Go to Sprint Launchpad")}
+          {t("Start a Sprint")}
           <ArrowRight className="h-4 w-4" />
         </ButtonLink>
       </div>
@@ -216,10 +225,10 @@ export default function AnalyticsDashboard() {
   }
 
   const dateRangeLabel = stats
-    ? `${new Date(stats.startDate).toLocaleDateString(locale, {
+    ? `${formatStoredDay(stats.startDate, locale, {
         month: 'short',
         day: 'numeric',
-      })} – ${new Date(stats.endDate).toLocaleDateString(locale, {
+      })} – ${formatStoredDay(sprintLastDay(stats.startDate), locale, {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -235,11 +244,11 @@ export default function AnalyticsDashboard() {
             {t("31-Day Sprint Diagnostics · Live Pillar Readout")}
           </p>
           <h1 className="mt-2 text-4xl sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
-            {t("Hardware")}{' '}
+            {t("Progress")}{' '}
             <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#E6FA72] px-3.5 py-1 text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
               <BarChart3 className="h-5 w-5 stroke-[2.3]" />
             </span>{' '}
-            {t("Telemetry")}
+            {t("Stats")}
           </h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             {t("Real-time consistency across your 8 Core Pillars and 31-day sprint cadence.")}
@@ -262,7 +271,7 @@ export default function AnalyticsDashboard() {
               {activeCycle && <option value="current">{t("Current Active Sprint")}</option>}
               {cycleHistory.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {t('Sprint starting {0}', new Date(c.startDate).toLocaleDateString(locale))}
+                  {t('Sprint starting {0}', formatStoredDay(c.startDate, locale))}
                   {c.isActive ? t(" · Active") : ''}
                 </option>
               ))}
@@ -376,7 +385,7 @@ export default function AnalyticsDashboard() {
               >
                 <div>
                   <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] opacity-65">
-                    {t("Tomorrow Gatekeeper Readiness")}
+                    {t("Ready to Close the Day")}
                   </span>
                   <div className="mt-2 flex items-baseline gap-2">
                     <span className="font-mono-tabular text-3xl font-semibold tracking-[-0.03em]">
@@ -391,9 +400,19 @@ export default function AnalyticsDashboard() {
                       stats?.canCloseToday ? 'text-complete' : 'text-amber'
                     }`}
                   >
-                    {stats?.canCloseToday
-                      ? t("Ready to close today & lock tomorrow")
-                      : t("Plan all 8 pillars to unlock day close")}
+                    {!stats
+                      ? t('Plan {0} more to close the day', Math.max(0, totalPillars - tomorrowPlannedCount))
+                      : !stats.canCloseToday
+                      ? t(
+                          'Plan {0} more to close the day',
+                          Math.max(0, stats.requiredPillars - tomorrowPlannedCount)
+                        )
+                      : tomorrowPlannedCount < totalPillars
+                      ? t(
+                          'Ready to close. Plan {0} more for a perfect day.',
+                          totalPillars - tomorrowPlannedCount
+                        )
+                      : t('Ready to close. Tomorrow has all 8 pillars.')}
                   </p>
                 </div>
 
@@ -498,7 +517,7 @@ export default function AnalyticsDashboard() {
                 <div>
                   <CardTitle>{t("31-Day Consistency Trend")}</CardTitle>
                   <CardDescription>
-                    {t("Capsule telemetry across logged and projected sprint days")}
+                    {t("Daily progress across logged and upcoming sprint days")}
                   </CardDescription>
                 </div>
 
@@ -657,8 +676,7 @@ export default function AnalyticsDashboard() {
               daysLogged: stats?.daysLogged ?? 0,
               bestStreak: stats?.bestStreak ?? 0,
               overallRate,
-              hasPerfectGatekeeper:
-                tomorrowPlannedCount >= totalPillars || (stats?.closedDays ?? 0) >= 1,
+              hasPerfectGatekeeper: (stats?.perfectDays ?? 0) >= 1,
               completedCyclesCount: cycleHistory.filter((c) => !c.isActive).length,
             }}
           />

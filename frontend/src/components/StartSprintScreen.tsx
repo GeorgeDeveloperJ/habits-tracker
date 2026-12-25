@@ -10,10 +10,12 @@ import {
   Wand2,
 } from 'lucide-react';
 import { useHabits } from '../context/useHabits';
+import { formatStoredDay, localDayKey, sprintLastDay } from '../lib/dates';
 import { getPillarMeta } from '../lib/pillars';
 import type { InitialGoalInput } from '../services/api';
 import { DotMatrixRibbon, SegmentedBattery } from './charts/HardwareViz';
 import { SprintLaunchGlyph } from './icons/BrandMark';
+import { LastSprintCard } from './LastSprintCard';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 
@@ -25,11 +27,13 @@ const StartSprintScreen: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const dateWindow = useMemo(() => {
-    const start = new Date();
-    const end = new Date(start.getTime() + 31 * 24 * 60 * 60 * 1000);
-    const fmt = (d: Date) =>
-      d.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
-    return { startLabel: fmt(start), endLabel: fmt(end) };
+    const startIso = `${localDayKey()}T00:00:00.000Z`;
+    const endIso = sprintLastDay(startIso);
+    const opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' };
+    return {
+      startLabel: formatStoredDay(startIso, locale, opts),
+      endLabel: formatStoredDay(endIso, locale, opts),
+    };
   }, [locale]);
 
   const totalPillars = categories.length || 8;
@@ -87,13 +91,15 @@ const StartSprintScreen: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl space-y-4">
+      <LastSprintCard />
+
       {/* Asymmetrical Top Bento Header */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Left Hero Bento Card (xl:col-span-8) */}
         <div className="min-w-0 xl:col-span-8 flex flex-col justify-between rounded-[32px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-5 sm:p-8">
           <div>
             <p className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-              {t("31-Day Sprint Launchpad · 8 Core Pillars")}
+              {t("Start a 31-Day Sprint · 8 Core Pillars")}
             </p>
             <h1 className="mt-2.5 text-4xl sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
               {t("Commit to Your")}{' '}

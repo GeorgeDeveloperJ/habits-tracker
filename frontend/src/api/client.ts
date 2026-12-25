@@ -9,12 +9,16 @@ const apiClient = axios.create({
   },
 });
 
-// Request interceptor to inject the token if it exists
+// Request interceptor to inject the token and local timezone on each request
 apiClient.interceptors.request.use(
   (config) => {
     const token = useAuthStore.getState().token;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (timeZone) {
+      config.headers['X-Timezone'] = timeZone;
     }
     return config;
   },

@@ -6,6 +6,7 @@ import dayRoutes from './routes/day.routes';
 import cycleProgressRoutes from './routes/cycleProgress.routes';
 import actionRoutes from './routes/actions.routes';
 import authRoutes from './routes/auth.routes';
+import accountRoutes from './routes/account.routes';
 
 import { prisma } from './config/db';
 import { configureAuthEmail } from './config/authEmailDelivery';
@@ -33,6 +34,7 @@ app.use( '/api/days', dayRoutes );
 app.use( '/api/cycle-progress', cycleProgressRoutes );
 app.use( '/api/actions', actionRoutes );
 app.use( '/api/auth', authRoutes );
+app.use( '/api/account', accountRoutes );
 // Main route
 app.get('/', ( req: Request, res: Response ) => {
   res.status(200).json({

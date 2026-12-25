@@ -29,6 +29,16 @@ Retrieves the running status of the Habit Tracker backend service.
 
 Send the session token as `Authorization: Bearer <token>` on authenticated requests. Requests that send an email accept a `language` of `en` or `es` and default to English.
 
+Send the user's IANA timezone name in the `X-Timezone` header (for example `America/New_York`) on sprint, day, action, and progress requests. Missing or invalid values fall back to `UTC`.
+
+### Day & Sprint Rules
+
+- A **day key** is a calendar date (`YYYY-MM-DD`). Existing stored timestamps are interpreted by their UTC date; new sprints and daily logs are stored as midnight UTC of the caller's local day key.
+- Day numbers start at `1` on `Cycle.startDate`. A sprint is active for `31` calendar days; once today's day number exceeds `31`, it is no longer returned as the current sprint. If the caller's local day is earlier than `startDate`, today is clamped to `startDate`.
+- Closing a day requires at least `3` different pillars planned for the next day (`stats.requiredPillars`). Day `31` requires none. The final-day exception depends only on the day being closed.
+- A **perfect day** is a closed day whose own plan covered all `8` pillars.
+- Current streaks run back from today; if today does not count yet (not closed and no completed goal), they run back from yesterday. Any missing calendar day breaks a streak. For ended sprints queried by ID, streaks are calculated as of day `31`. Pillar streaks ignore an unfinished goal on today.
+
 ### Register and sign in
 
 Send `{ email, password, language? }` to `POST /api/auth/register` to start signup. A successful request returns `202 Accepted` with a verification challenge. The user is created after verification.
@@ -182,34 +192,57 @@ Calculates completion rates and aggregates daily logs for the currently active c
     ```json
     {
       "success": true,
-      "stats": {
-        "cycleId": "e8a93e3d-6bd3-4f9e-bc43-9844e1a0b3f5",
-        "currentDayNumber": 1,
-        "daysLogged": 1,
-        "completedActions": 2,
-        "overallCompletionRate": 67
-      },
-      "logs": [
-        {
-          "id": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
-          "date": "2026-06-06T13:24:49.000Z",
-          "isClosed": false,
+      "data": {
+        "stats": {
           "cycleId": "e8a93e3d-6bd3-4f9e-bc43-9844e1a0b3f5",
-          "createdAt": "2026-06-06T13:24:49.000Z",
-          "updatedAt": "2026-06-06T13:24:49.000Z",
-          "plans": [
-            {
-              "id": "a9042b4d-3b52-4fe0-94d1-db29ee74659b",
-              "description": "Read 10 pages of Clean Code",
-              "isCompleted": true,
-              "logId": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
-              "categoryId": "7b049d97-158a-49c7-876a-3507c30932bb",
-              "createdAt": "2026-06-06T13:24:49.000Z",
-              "updatedAt": "2026-06-06T13:24:49.000Z"
-            }
-          ]
-        }
-      ]
+          "currentDayNumber": 1,
+          "daysLogged": 1,
+          "closedDays": 0,
+          "perfectDays": 0,
+          "requiredPillars": 3,
+          "completedActions": 2,
+          "overallCompletionRate": 67,
+          "currentStreak": 1,
+          "bestStreak": 1
+        },
+        "yesterdayLog": null,
+        "dailySeries": [
+          {
+            "dayNumber": 1,
+            "date": "2026-06-06T00:00:00.000Z",
+            "logId": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
+            "isClosed": false,
+            "isToday": true,
+            "isTomorrow": false,
+            "isPerfect": false,
+            "planned": 3,
+            "completed": 2,
+            "skipped": 1,
+            "completionRate": 67
+          }
+        ],
+        "logs": [
+          {
+            "id": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
+            "date": "2026-06-06T13:24:49.000Z",
+            "isClosed": false,
+            "cycleId": "e8a93e3d-6bd3-4f9e-bc43-9844e1a0b3f5",
+            "createdAt": "2026-06-06T13:24:49.000Z",
+            "updatedAt": "2026-06-06T13:24:49.000Z",
+            "plans": [
+              {
+                "id": "a9042b4d-3b52-4fe0-94d1-db29ee74659b",
+                "description": "Read 10 pages of Clean Code",
+                "isCompleted": true,
+                "logId": "fb593d14-3a21-4f10-9cb4-8d486d34e2c8",
+                "categoryId": "7b049d97-158a-49c7-876a-3507c30932bb",
+                "createdAt": "2026-06-06T13:24:49.000Z",
+                "updatedAt": "2026-06-06T13:24:49.000Z"
+              }
+            ]
+          }
+        ]
+      }
     }
     ```
 *   **Error Handling:**
@@ -424,3 +457,48 @@ Toggles or updates the completion status (`isCompleted`) of a planned action.
 ### Cycle history pagination
 
 `GET /api/cycles/history` returns up to 20 cycles in descending start date and ID order, with summary counts and a nullable `nextCursor`. Send a non-null cursor as `?cursor=<id>` for the next page. Open a cycle through `GET /api/cycle-progress/<id>` for its logs and actions.
+
+---
+
+## 👤 Account
+
+### Export Account Data (CSV)
+Exports all of the caller's goals across all sprints as a UTF-8 CSV (prefixed with a byte order mark `\uFEFF`), ordered by date. Values are quoted, internal quotes are doubled, and cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r` are prefixed with `'` to prevent spreadsheet formula execution.
+
+*   **URL:** `/api/account/export`
+*   **Method:** `GET`
+*   **Headers:** `Authorization: Bearer <token>`
+*   **Success Response:** `200 OK`
+    *   `Content-Type: text/csv; charset=utf-8`
+    *   `Content-Disposition: attachment; filename="kraken-habits.csv"`
+    *   Header row: `sprint_start,day_number,date,pillar,goal,done,day_closed`
+    *   If the user has no goals, returns only the BOM and header row.
+*   **Error Handling:**
+    *   `401 Unauthorized`: Missing or invalid session token.
+    *   `500 Internal Server Error`: `{ "success": false, "message": "Unable to export your data." }`
+
+### Delete Account
+Permanently deletes the caller's account, sprints, daily logs, planned actions, password reset tokens, and any pending email verification challenge in a single database transaction. Rate limited per account (`10` attempts per `15` minutes).
+
+*   **URL:** `/api/account`
+*   **Method:** `DELETE`
+*   **Headers:** `Authorization: Bearer <token>`
+*   **Body Payload:**
+    ```json
+    {
+      "password": "current-password"
+    }
+    ```
+*   **Success Response:** `200 OK`
+    ```json
+    {
+      "success": true,
+      "message": "Account deleted."
+    }
+    ```
+*   **Error Handling:**
+    *   `400 Bad Request`: Missing password.
+    *   `401 Unauthorized`: Missing or invalid session token.
+    *   `403 Forbidden`: `{ "success": false, "message": "Incorrect password." }`
+    *   `429 Too Many Requests`: Rate limit exceeded (sets `Retry-After`).
+    *   `500 Internal Server Error`: `{ "success": false, "message": "Unable to delete your account." }`
