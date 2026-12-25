@@ -170,3 +170,118 @@ export const updateDay = authed('Internal server error', async ( req, res, userI
             data: day
         });
 });
+
+export const repeatToday = authed('Internal server error', async ( req, res, userId ) => {
+        const timeZone = resolveTimeZone(req.headers['x-timezone']);
+
+        const result = await prisma.$transaction(async (tx) => {
+            await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+
+            const cycle = await tx.cycle.findFirst({
+                where: {
+                    userId,
+                    isActive: true
+                },
+                orderBy: { createdAt: 'desc' }
+            });
+
+            if ( !cycle ) {
+                return { status: 400 as const, message: 'No active cycle found' };
+            }
+
+            const startKey = storedDayKey(cycle.startDate);
+            const todayKey = sprintToday(cycle.startDate, timeZone);
+            const currentDayNum = dayNumber(startKey, todayKey);
+
+            if ( currentDayNum > SPRINT_DAYS ) {
+                return { status: 400 as const, message: 'No active cycle found' };
+            }
+
+            if ( currentDayNum >= SPRINT_DAYS ) {
+                return {
+                    status: 400 as const,
+                    message: 'This sprint ends today, so there is nothing to plan for tomorrow.'
+                };
+            }
+
+            const todayLog = await tx.dailyLog.findFirst({
+                where: {
+                    userId,
+                    cycleId: cycle.id,
+                    date: dayRange(todayKey)
+                },
+                include: { plans: true }
+            });
+
+            const todayPlans = (todayLog?.plans ?? []).filter(
+                (p) => typeof p.description === 'string' && p.description.trim().length > 0
+            );
+
+            if ( todayPlans.length === 0 ) {
+                return { status: 200 as const, copied: 0 };
+            }
+
+            const tomorrowKey = addDays(todayKey, 1);
+            let tomorrowLog = await tx.dailyLog.findFirst({
+                where: {
+                    userId,
+                    cycleId: cycle.id,
+                    date: dayRange(tomorrowKey)
+                },
+                include: { plans: true }
+            });
+
+            const seenCategories = new Set(
+                (tomorrowLog?.plans ?? [])
+                    .filter((p) => typeof p.description === 'string' && p.description.trim().length > 0)
+                    .map((p) => p.categoryId)
+            );
+
+            const toCopy: typeof todayPlans = [];
+            for ( const plan of todayPlans ) {
+                if ( !seenCategories.has(plan.categoryId) ) {
+                    seenCategories.add(plan.categoryId);
+                    toCopy.push(plan);
+                }
+            }
+
+            if ( toCopy.length === 0 ) {
+                return { status: 200 as const, copied: 0 };
+            }
+
+            if ( !tomorrowLog ) {
+                tomorrowLog = await tx.dailyLog.create({
+                    data: {
+                        userId,
+                        cycleId: cycle.id,
+                        date: dayKeyToDate(tomorrowKey)
+                    },
+                    include: { plans: true }
+                });
+            }
+
+            await tx.plannedAction.createMany({
+                data: toCopy.map((plan) => ({
+                    userId,
+                    logId: tomorrowLog.id,
+                    categoryId: plan.categoryId,
+                    description: plan.description,
+                    isCompleted: false
+                }))
+            });
+
+            return { status: 200 as const, copied: toCopy.length };
+        });
+
+        if ( result.status !== 200 ) {
+            return res.status( result.status ).json({
+                success: false,
+                message: result.message
+            });
+        }
+
+        return res.status( 200 ).json({
+            success: true,
+            data: { copied: result.copied }
+        });
+});

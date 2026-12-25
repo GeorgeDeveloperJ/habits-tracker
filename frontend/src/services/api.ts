@@ -254,6 +254,11 @@ export const closeDailyLog = async (
   return response.data?.data;
 };
 
+export const repeatToday = async (): Promise<number> => {
+  const response = await apiClient.post<{ success: boolean; data: { copied: number } }>('/days/repeat');
+  return response.data?.data?.copied ?? 0;
+};
+
 // ==========================================
 // Cycle Progress & Analytics
 // ==========================================

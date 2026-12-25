@@ -33,6 +33,7 @@ export interface HabitContextType {
     payload: { description?: string; isCompleted?: boolean }
   ) => Promise<void>;
   removeGoal: (actionId: string) => Promise<void>;
+  repeatToday: () => Promise<number>;
   closeDay: (logId: string) => Promise<void>;
 }
 

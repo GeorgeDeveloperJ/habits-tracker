@@ -200,26 +200,50 @@ export const PillarRow: React.FC<PillarRowProps> = ({
               writes={writes}
             />
           ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void writes.saveGoal(category.id, 'tomorrow', drafts.tomorrow);
-              }}
-              className="flex items-center gap-2"
-            >
-              <Input
-                id={`tomorrow-input-${category.id}`}
-                value={drafts.tomorrow}
-                onChange={(e) => drafts.setTomorrow(e.target.value)}
-                placeholder={t("+ Plan tomorrow's action...")}
-                className="h-10 border-dashed text-xs focus:border-solid"
-              />
-              {drafts.tomorrow.trim() && (
-                <Button type="submit" size="sm" variant="secondary" disabled={writes.busy}>
-                  <Plus className="h-3.5 w-3.5 text-[#D98200] dark:text-amber" />
-                </Button>
+            <div className="space-y-2">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void writes.saveGoal(category.id, 'tomorrow', drafts.tomorrow);
+                }}
+                className="flex items-center gap-2"
+              >
+                <Input
+                  id={`tomorrow-input-${category.id}`}
+                  value={drafts.tomorrow}
+                  onChange={(e) => drafts.setTomorrow(e.target.value)}
+                  placeholder={t("+ Plan tomorrow's action...")}
+                  className="h-10 border-dashed text-xs focus:border-solid"
+                />
+                {drafts.tomorrow.trim() && (
+                  <Button type="submit" size="sm" variant="secondary" disabled={writes.busy}>
+                    <Plus className="h-3.5 w-3.5 text-[#D98200] dark:text-amber" />
+                  </Button>
+                )}
+              </form>
+              {!drafts.tomorrow.trim() && meta.suggestions.length > 0 && (
+                <div
+                  role="group"
+                  aria-label={t('Suggestions for {0}', translatePillarText(language, category.name))}
+                  className="flex flex-wrap gap-1.5"
+                >
+                  {meta.suggestions.map((suggestion) => {
+                    const label = translatePillarText(language, suggestion);
+                    return (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        disabled={writes.busy}
+                        onClick={() => void writes.saveGoal(category.id, 'tomorrow', label)}
+                        className="inline-flex min-h-8 items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-sand)]/70 px-3 py-1 text-left text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:pointer-events-none disabled:opacity-50"
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
-            </form>
+            </div>
           )}
         </div>
       )}

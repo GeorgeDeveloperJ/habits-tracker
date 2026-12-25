@@ -14,6 +14,7 @@ import {
   fetchActiveCycle,
   fetchCycleProgress,
   fetchHabitCategories,
+  repeatToday as repeatTodayApi,
   startNewCycle,
   updateAction,
 } from '../services/api';
@@ -209,6 +210,10 @@ export const HabitProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     await closeDailyLog(logId, true);
   }, []);
 
+  const repeatToday = useCallback(async () => {
+    return repeatTodayApi();
+  }, []);
+
   const value = useMemo<HabitContextType>(
     () => ({
       categories: effectiveCategories,
@@ -228,6 +233,7 @@ export const HabitProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       saveGoal,
       editGoal,
       removeGoal,
+      repeatToday,
       closeDay,
     }),
     [
@@ -247,6 +253,7 @@ export const HabitProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       saveGoal,
       editGoal,
       removeGoal,
+      repeatToday,
       closeDay,
     ]
   );
