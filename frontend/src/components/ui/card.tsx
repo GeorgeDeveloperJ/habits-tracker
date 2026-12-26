@@ -15,9 +15,9 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       contrast:
         'bg-[var(--bg-contrast)] text-[var(--text-contrast)] border border-white/[0.06]',
       accent:
-        'bg-[#E6FA72] text-[#121212] border border-[#121212]/10 dark:bg-orchid dark:text-[#0D0914] dark:border-white/10',
+        'bg-[#45CE7E] text-[#0C1834] border border-[#0C1834]/10 dark:bg-orchid dark:text-[#071022] dark:border-white/10',
       emerald:
-        'bg-complete text-[#121212] border border-[#121212]/10 dark:bg-[#1E1730] dark:text-[#F7F5FF] dark:border-complete/25',
+        'bg-complete text-[#0C1834] border border-[#0C1834]/10 dark:bg-[#132448] dark:text-[#F0F6FA] dark:border-complete/25',
     };
 
     return (

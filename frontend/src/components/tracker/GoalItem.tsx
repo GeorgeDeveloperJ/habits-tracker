@@ -66,7 +66,7 @@ export const GoalItem: React.FC<GoalItemProps> = ({
         className={`flex items-center justify-between gap-2 rounded-[20px] border px-3.5 py-2.5 transition-colors ${
           action.isCompleted
             ? 'border-complete/50 bg-complete/15 dark:border-complete/35 dark:bg-complete/10'
-            : 'border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)]/70 dark:bg-[#120D1D]'
+            : 'border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)]/70 dark:bg-[#091326]'
         }`}
       >
         <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -77,8 +77,8 @@ export const GoalItem: React.FC<GoalItemProps> = ({
             aria-label={t('Toggle {0} completion', translatedPillar)}
             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors ${
               action.isCompleted
-                ? 'border-complete bg-complete text-[#121212]'
-                : 'border-[var(--border-strong)] bg-[var(--bg-card)] hover:border-[#121212] dark:hover:border-orchid'
+                ? 'border-complete bg-complete text-[#0C1834]'
+                : 'border-[var(--border-strong)] bg-[var(--bg-card)] hover:border-[#0C1834] dark:hover:border-orchid'
             } ${!canMutate ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
           >
             {action.isCompleted && <Check className="h-3.5 w-3.5 stroke-[3]" />}
@@ -98,7 +98,7 @@ export const GoalItem: React.FC<GoalItemProps> = ({
                 }
               }}
               onBlur={() => void commitEdit()}
-              className="w-full rounded-full border border-[#121212] bg-[var(--bg-card)] px-3 py-1 text-sm text-[var(--text-primary)] focus:outline-none dark:border-orchid"
+              className="w-full rounded-full border border-[#0C1834] bg-[var(--bg-card)] px-3 py-1 text-sm text-[var(--text-primary)] focus:outline-none dark:border-orchid"
             />
           ) : (
             <button
@@ -121,9 +121,9 @@ export const GoalItem: React.FC<GoalItemProps> = ({
           <span
             className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono-tabular text-[9px] font-bold uppercase tracking-[0.08em] ${
               action.isCompleted
-                ? 'bg-complete text-[#121212]'
+                ? 'bg-complete text-[#0C1834]'
                 : isInspectingFuture
-                ? 'bg-amber/25 text-[#9A5B00] dark:bg-amber/20 dark:text-amber'
+                ? 'bg-amber/25 text-[#915400] dark:bg-amber/20 dark:text-amber'
                 : 'border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-muted)]'
             }`}
           >
@@ -162,9 +162,9 @@ export const GoalItem: React.FC<GoalItemProps> = ({
   }
 
   return (
-    <div className="flex items-center justify-between gap-2 rounded-[20px] border border-[#D98200]/30 bg-amber/15 px-3.5 py-2.5 dark:border-amber/30 dark:bg-amber/10">
+    <div className="flex items-center justify-between gap-2 rounded-[20px] border border-[#B86E08]/30 bg-amber/15 px-3.5 py-2.5 dark:border-amber/30 dark:bg-amber/10">
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
-        <span className="h-2 w-2 shrink-0 rounded-full bg-[#D98200] dark:bg-amber" />
+        <span className="h-2 w-2 shrink-0 rounded-full bg-[#B86E08] dark:bg-amber" />
         {editing ? (
           <input
             autoFocus
@@ -179,7 +179,7 @@ export const GoalItem: React.FC<GoalItemProps> = ({
               }
             }}
             onBlur={() => void commitEdit()}
-            className="w-full rounded-full border border-[#121212] bg-[var(--bg-card)] px-3 py-1 text-sm text-[var(--text-primary)] focus:outline-none dark:border-amber"
+            className="w-full rounded-full border border-[#0C1834] bg-[var(--bg-card)] px-3 py-1 text-sm text-[var(--text-primary)] focus:outline-none dark:border-amber"
           />
         ) : (
           <button
@@ -195,7 +195,7 @@ export const GoalItem: React.FC<GoalItemProps> = ({
 
       {!editing && (
         <div className="flex shrink-0 items-center gap-1">
-          <span className="hidden rounded-full bg-complete px-2 py-0.5 font-mono-tabular text-[9px] font-bold uppercase tracking-[0.08em] text-[#121212] sm:inline-flex">
+          <span className="hidden rounded-full bg-complete px-2 py-0.5 font-mono-tabular text-[9px] font-bold uppercase tracking-[0.08em] text-[#0C1834] sm:inline-flex">
             {t('Planned')}
           </span>
           <button

@@ -34,12 +34,12 @@ export const TrackerHeader: React.FC<TrackerHeaderProps> = ({
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="text-4xl sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
             {t('Daily')}{' '}
-            <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#E6FA72] px-3.5 py-1 text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
+            <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#45CE7E] px-3.5 py-1 text-[#0C1834] dark:bg-orchid dark:text-[#071022]">
               <CommandDialGlyph className="h-5 w-5" />
             </span>{' '}
             {t('Command')}
           </h1>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#121212] px-3.5 py-1 font-mono-tabular text-xs font-semibold text-[#E6FA72] dark:border dark:border-white/10 dark:bg-[#231B38] dark:text-orchid">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0C1834] px-3.5 py-1 font-mono-tabular text-xs font-semibold text-[#45CE7E] dark:border dark:border-white/10 dark:bg-[#182D58] dark:text-orchid">
             {t('DAY')} {String(currentDayNumber).padStart(2, '0')} / 31
           </span>
         </div>
@@ -95,7 +95,7 @@ export const Day31Celebration: React.FC<Day31CelebrationProps> = ({ stats, write
           size="lg"
           onClick={() => void writes.startNextSprint()}
           disabled={writes.busy}
-          className="bg-[#121212] text-[#F4F4F2] hover:bg-[#262624] dark:bg-complete dark:text-[#0D0914] dark:hover:bg-complete-hover"
+          className="bg-[#0C1834] text-[#F2F6F8] hover:bg-[#162A56] dark:bg-complete dark:text-[#071022] dark:hover:bg-complete-hover"
         >
           {writes.startingSprint ? (
             <>
@@ -137,14 +137,14 @@ export const TrackerRibbonCard: React.FC<TrackerRibbonCardProps> = ({
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#120D1D]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#091326]">
             <span className="h-2 w-2 rounded-full bg-complete" /> {t('Closed')}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#120D1D]">
-            <span className="h-2 w-2 rounded-full bg-[#121212] dark:bg-orchid" /> {t('Today')}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#091326]">
+            <span className="h-2 w-2 rounded-full bg-[#0C1834] dark:bg-orchid" /> {t('Today')}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#120D1D]">
-            <span className="h-2 w-2 rounded-full bg-[#D98200] dark:bg-amber" /> {t('Planned')}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#091326]">
+            <span className="h-2 w-2 rounded-full bg-[#B86E08] dark:bg-amber" /> {t('Planned')}
           </span>
         </div>
       </div>
@@ -192,7 +192,7 @@ export const TrackerAdherenceCard: React.FC<TrackerAdherenceCardProps> = ({
           </p>
         </div>
         <div className="min-w-0">
-          <p className="inline-flex items-center justify-center gap-0.5 font-mono-tabular text-sm font-bold text-[#D98200] dark:text-amber">
+          <p className="inline-flex items-center justify-center gap-0.5 font-mono-tabular text-sm font-bold text-[#B86E08] dark:text-amber">
             <Flame className="h-3.5 w-3.5" />
             {stats?.currentStreak ?? 0}d
           </p>

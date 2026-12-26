@@ -58,7 +58,7 @@ export default function AppLayout() {
       {/* Desktop High-Contrast Floating Vertical Pill Dock */}
       <aside className="hidden lg:flex shrink-0 p-3 pr-0">
         <div
-          className={`sticky top-3 flex h-[calc(100vh-24px)] flex-col justify-between rounded-[28px] bg-[#121212] text-[#F4F4F2] dark:border dark:border-white/[0.06] dark:bg-[#171224] dark:text-[#F7F5FF] transition-all duration-200 ${
+          className={`sticky top-3 flex h-[calc(100vh-24px)] flex-col justify-between rounded-[28px] bg-[#0C1834] text-[#F2F6F8] dark:border dark:border-white/[0.06] dark:bg-[#0C1834] dark:text-[#F0F6FA] transition-all duration-200 ${
             collapsed ? 'w-[80px] p-3' : 'w-[248px] p-4'
           }`}
         >
@@ -74,7 +74,7 @@ export default function AppLayout() {
                 {!collapsed && (
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold tracking-tight">
-                      Kraken <span className="text-[#E6FA72] dark:text-orchid">Habits</span>
+                      Kraken <span className="text-[#45CE7E] dark:text-orchid">Habits</span>
                     </p>
                     <p className="font-mono-tabular truncate text-[10px] uppercase tracking-[0.14em] text-white/50">
                       {t("8-Pillar Engine")}
@@ -131,7 +131,7 @@ export default function AppLayout() {
               ) : (
                 <div className="flex flex-col items-center gap-1 text-center">
                   <span className="h-2 w-2 rounded-full bg-complete" />
-                  <span className="font-mono-tabular text-xs font-bold text-[#E6FA72] dark:text-orchid">
+                  <span className="font-mono-tabular text-xs font-bold text-[#45CE7E] dark:text-orchid">
                     {activeCycle ? `D${String(currentDay).padStart(2, '0')}` : '--'}
                   </span>
                 </div>
@@ -150,7 +150,7 @@ export default function AppLayout() {
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-semibold transition-colors ${
                         isActive
-                          ? 'bg-[#E6FA72] text-[#121212] dark:bg-orchid dark:text-[#0D0914]'
+                          ? 'bg-[#45CE7E] text-[#0C1834] dark:bg-orchid dark:text-[#071022]'
                           : 'text-white/70 hover:bg-white/[0.08] hover:text-white'
                       } ${collapsed ? 'justify-center px-0 h-11 w-11 mx-auto' : ''}`
                     }
@@ -251,7 +251,7 @@ export default function AppLayout() {
                   </>
                 ) : (
                   <>
-                    <Moon className="h-3.5 w-3.5 shrink-0 text-[#121212]" />
+                    <Moon className="h-3.5 w-3.5 shrink-0 text-[#0C1834]" />
                     <span className="hidden lg:inline">{t("Obsidian Dark")}</span>
                   </>
                 )}
@@ -274,7 +274,7 @@ export default function AppLayout() {
 
           {/* Mobile Recessed Dropdown */}
           {mobileMenuOpen && (
-            <div className="mt-2 rounded-[24px] border border-[var(--border-hairline)] bg-[#121212] p-4 text-[#F4F4F2] dark:bg-[#171224] dark:text-[#F7F5FF] space-y-2 lg:hidden">
+            <div className="mt-2 rounded-[24px] border border-[var(--border-hairline)] bg-[#0C1834] p-4 text-[#F2F6F8] dark:bg-[#0C1834] dark:text-[#F0F6FA] space-y-2 lg:hidden">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -286,7 +286,7 @@ export default function AppLayout() {
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold ${
                         isActive
-                          ? 'bg-[#E6FA72] text-[#121212] dark:bg-orchid dark:text-[#0D0914]'
+                          ? 'bg-[#45CE7E] text-[#0C1834] dark:bg-orchid dark:text-[#071022]'
                           : 'text-white/75 hover:bg-white/10'
                       }`
                     }

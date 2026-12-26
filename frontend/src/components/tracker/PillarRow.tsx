@@ -67,7 +67,7 @@ export const MatrixHeader: React.FC<MatrixHeaderProps> = ({
             : t("Today's Execution")}
         </span>
         {isDisplayedDayClosed ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-complete px-2.5 py-0.5 text-[10px] font-bold text-[#121212]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-complete px-2.5 py-0.5 text-[10px] font-bold text-[#0C1834]">
             <Lock className="h-3 w-3" /> {t('Locked')}
           </span>
         ) : isInspectingHistory ? (
@@ -112,7 +112,7 @@ export const PillarRow: React.FC<PillarRowProps> = ({
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
             displayedAction?.isCompleted
-              ? 'border-complete bg-complete text-[#121212]'
+              ? 'border-complete bg-complete text-[#0C1834]'
               : 'border-[var(--border-hairline)] bg-[var(--bg-sand)] text-[var(--text-primary)]'
           }`}
         >
@@ -217,7 +217,7 @@ export const PillarRow: React.FC<PillarRowProps> = ({
                 />
                 {drafts.tomorrow.trim() && (
                   <Button type="submit" size="sm" variant="secondary" disabled={writes.busy}>
-                    <Plus className="h-3.5 w-3.5 text-[#D98200] dark:text-amber" />
+                    <Plus className="h-3.5 w-3.5 text-[#B86E08] dark:text-amber" />
                   </Button>
                 )}
               </form>

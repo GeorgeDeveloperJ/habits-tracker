@@ -28,9 +28,9 @@ export const DayInspector: React.FC<DayInspectorProps> = ({
   const { t } = useLanguage();
 
   return (
-    <div className="flex flex-col justify-between gap-3 rounded-[24px] border border-[#121212]/15 bg-[var(--bg-sand)] px-5 py-4 sm:flex-row sm:items-center dark:border-orchid/35 dark:bg-[#1E1730]">
+    <div className="flex flex-col justify-between gap-3 rounded-[24px] border border-[#0C1834]/15 bg-[var(--bg-sand)] px-5 py-4 sm:flex-row sm:items-center dark:border-orchid/35 dark:bg-[#132448]">
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#121212] text-[#E6FA72] dark:bg-orchid dark:text-[#0D0914]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0C1834] text-[#45CE7E] dark:bg-orchid dark:text-[#071022]">
           <Clock className="h-4 w-4" />
         </div>
         <div>

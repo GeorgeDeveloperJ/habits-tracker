@@ -45,34 +45,34 @@ export const SegmentedBattery = React.memo<SegmentedBatteryProps>(({
       if (isFilled) {
         return isComplete
           ? 'bg-complete border-complete'
-          : 'bg-[#E6FA72] border-[#E6FA72] dark:bg-orchid dark:border-orchid';
+          : 'bg-[#45CE7E] border-[#45CE7E] dark:bg-orchid dark:border-orchid';
       }
       return 'border border-white/20 bg-white/[0.04] [background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,0.14),rgba(255,255,255,0.14)_1.5px,transparent_1.5px,transparent_5px)]';
     }
 
     if (variant === 'accent') {
       if (isFilled) {
-        return 'bg-[#121212] border-[#121212] dark:bg-[#0D0914] dark:border-[#0D0914]';
+        return 'bg-[#0C1834] border-[#0C1834] dark:bg-[#071022] dark:border-[#071022]';
       }
-      return 'border border-[#121212]/25 bg-black/5 [background-image:repeating-linear-gradient(-45deg,rgba(18,18,18,0.16),rgba(18,18,18,0.16)_1.5px,transparent_1.5px,transparent_5px)]';
+      return 'border border-[#0C1834]/25 bg-black/5 [background-image:repeating-linear-gradient(-45deg,rgba(12,24,52,0.16),rgba(12,24,52,0.16)_1.5px,transparent_1.5px,transparent_5px)]';
     }
 
     if (isFilled) {
       return isComplete
         ? 'bg-complete border-complete'
-        : 'bg-[#121212] border-[#121212] dark:bg-orchid dark:border-orchid';
+        : 'bg-[#0C1834] border-[#0C1834] dark:bg-orchid dark:border-orchid';
     }
     return 'border border-[var(--border-strong)] bg-transparent bg-hatch-fine';
   };
 
   const getDotStyle = () => {
     if (variant === 'contrast') {
-      return 'bg-[#121212] dark:bg-[#0D0914]';
+      return 'bg-[#0C1834] dark:bg-[#071022]';
     }
     if (variant === 'accent') {
-      return 'bg-[#E6FA72] dark:bg-amber';
+      return 'bg-[#45CE7E] dark:bg-amber';
     }
-    return isComplete ? 'bg-[#121212]' : 'bg-[#E6FA72] dark:bg-[#0D0914]';
+    return isComplete ? 'bg-[#0C1834]' : 'bg-[#45CE7E] dark:bg-[#071022]';
   };
 
   return (
@@ -178,24 +178,24 @@ export const CapsuleBarChart = React.memo<CapsuleBarChartProps>(({
       return 'bg-[var(--text-muted)]/25 border border-[var(--border-hairline)] text-[var(--text-secondary)] dark:bg-white/15';
     }
     if (item.state === 'closed') {
-      return 'bg-complete text-[#121212]';
+      return 'bg-complete text-[#0C1834]';
     }
     if (item.state === 'today') {
-      return 'bg-[#E6FA72] text-[#121212] dark:bg-orchid dark:text-[#0D0914]';
+      return 'bg-[#45CE7E] text-[#0C1834] dark:bg-orchid dark:text-[#071022]';
     }
     if (item.state === 'tomorrow') {
-      return 'bg-amber text-[#121212]';
+      return 'bg-amber text-[#0C1834]';
     }
     if (ratio >= 0.75) {
-      return 'bg-complete text-[#121212]';
+      return 'bg-complete text-[#0C1834]';
     }
-    return 'bg-[#121212] text-[#F4F4F2] dark:bg-orchid dark:text-[#0D0914]';
+    return 'bg-[#0C1834] text-[#F2F6F8] dark:bg-orchid dark:text-[#071022]';
   };
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
       {/* Flat telemetry readout bar */}
-      <div className="flex min-h-6 items-center justify-between gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-3.5 py-1 dark:bg-[#120D1D]">
+      <div className="flex min-h-6 items-center justify-between gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-3.5 py-1 dark:bg-[#091326]">
         <span className="min-w-0 truncate font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
           {hoveredItem ? hoveredItem.label : t("Stats Readout")}
         </span>
@@ -268,10 +268,10 @@ export const CapsuleBarChart = React.memo<CapsuleBarChartProps>(({
                         className={cn(
                           'h-1.5 w-1.5 rounded-full',
                           item.state === 'active' && ratio < 0.75
-                            ? 'bg-[#E6FA72] dark:bg-[#0D0914]'
+                            ? 'bg-[#45CE7E] dark:bg-[#071022]'
                             : item.state === 'muted'
                             ? 'bg-[var(--text-secondary)]'
-                            : 'bg-[#121212] dark:bg-[#0D0914]'
+                            : 'bg-[#0C1834] dark:bg-[#071022]'
                         )}
                       />
                     )}
@@ -345,14 +345,14 @@ export const ConcentricRing = React.memo<ConcentricRingProps>(({
 
   const trackColor =
     variant === 'accent'
-      ? 'rgba(18, 18, 18, 0.14)'
+      ? 'rgba(12, 24, 52, 0.14)'
       : variant === 'contrast'
       ? 'rgba(255, 255, 255, 0.12)'
       : 'var(--border-strong)';
 
   const primaryStroke =
     variant === 'accent'
-      ? '#121212'
+      ? '#0C1834'
       : variant === 'contrast'
       ? 'var(--accent-primary)'
       : clamped >= 75
@@ -362,7 +362,7 @@ export const ConcentricRing = React.memo<ConcentricRingProps>(({
   return (
     <div className={cn('inline-flex flex-col items-center justify-center', className)}>
       <div
-        className="relative flex items-center justify-center text-[#121212] dark:text-orchid"
+        className="relative flex items-center justify-center text-[#0C1834] dark:text-orchid"
         style={{ width: safeSize, height: safeSize }}
       >
         <svg
@@ -406,7 +406,7 @@ export const ConcentricRing = React.memo<ConcentricRingProps>(({
                 cy={center}
                 r={innerRadius}
                 stroke="var(--accent-plan)"
-                className={cn('transition-all duration-500', variant === 'accent' && 'dark:stroke-[#46364F]')}
+                className={cn('transition-all duration-500', variant === 'accent' && 'dark:stroke-[#0C1834]')}
                 strokeWidth={innerStroke}
                 strokeLinecap="round"
                 fill="none"
@@ -423,9 +423,9 @@ export const ConcentricRing = React.memo<ConcentricRingProps>(({
               'font-mono-tabular font-bold tracking-[-0.03em]',
               safeSize >= 110 ? 'text-2xl' : 'text-base',
               variant === 'contrast'
-                ? 'text-[#F4F4F2]'
+                ? 'text-[#F2F6F8]'
                 : variant === 'accent'
-                ? 'text-[#121212]'
+                ? 'text-[#0C1834]'
                 : 'text-[var(--text-primary)]'
             )}
           >
@@ -436,9 +436,9 @@ export const ConcentricRing = React.memo<ConcentricRingProps>(({
               className={cn(
                 'font-mono-tabular text-[9px] uppercase tracking-[0.12em]',
                 variant === 'contrast'
-                  ? 'text-[#F4F4F2]/75 dark:text-[#F7F5FF]/75'
+                  ? 'text-[#F2F6F8]/75 dark:text-[#F0F6FA]/75'
                   : variant === 'accent'
-                  ? 'text-[#121212]/75 dark:text-[#0D0914]/75'
+                  ? 'text-[#0C1834]/75 dark:text-[#071022]/75'
                   : 'text-[var(--text-muted)]'
               )}
             >
@@ -505,13 +505,13 @@ export const DotMatrixRibbon = React.memo<DotMatrixRibbonProps>(({
 
         if (d.isClosed) {
           style =
-            'border border-complete bg-complete text-[#121212] hover:opacity-90';
+            'border border-complete bg-complete text-[#0C1834] hover:opacity-90';
         } else if (d.isToday) {
           style =
-            'border border-[#121212] bg-[#121212] text-[#E6FA72] dark:border-orchid dark:bg-orchid dark:text-[#0D0914]';
+            'border border-[#0C1834] bg-[#0C1834] text-[#45CE7E] dark:border-orchid dark:bg-orchid dark:text-[#071022]';
         } else if (d.isTomorrow) {
           style =
-            'border border-dashed border-[#D98200] bg-amber/20 text-[#9A5B00] dark:border-amber dark:text-amber';
+            'border border-dashed border-[#B86E08] bg-amber/20 text-[#915400] dark:border-amber dark:text-amber';
         } else if (d.isLogged) {
           style =
             'border border-[var(--border-strong)] bg-[var(--bg-sand)] text-[var(--text-primary)]';
@@ -524,11 +524,11 @@ export const DotMatrixRibbon = React.memo<DotMatrixRibbonProps>(({
               className={cn(
                 'h-1 w-1 rounded-full',
                 d.isToday
-                  ? 'bg-[#E6FA72] dark:bg-[#0D0914]'
+                  ? 'bg-[#45CE7E] dark:bg-[#071022]'
                   : d.isClosed
-                  ? 'bg-[#121212]'
+                  ? 'bg-[#0C1834]'
                   : d.isTomorrow
-                  ? 'bg-[#D98200] dark:bg-amber'
+                  ? 'bg-[#B86E08] dark:bg-amber'
                   : 'bg-transparent'
               )}
             />
@@ -540,7 +540,7 @@ export const DotMatrixRibbon = React.memo<DotMatrixRibbonProps>(({
           compact ? 'h-9' : 'h-10',
           style,
           d.isSelected && !d.isToday
-            ? 'ring-2 ring-[#121212] dark:ring-amber'
+            ? 'ring-2 ring-[#0C1834] dark:ring-amber'
             : ''
         );
 
@@ -676,7 +676,7 @@ export const PillarCompassDiagram = React.memo<PillarCompassDiagramProps>(({
                 r={isHighlight ? 4.5 : 3}
                 className={
                   isHighlight
-                    ? 'fill-[#121212] dark:fill-orchid'
+                    ? 'fill-[#0C1834] dark:fill-orchid'
                     : 'fill-current opacity-35'
                 }
               />
@@ -689,13 +689,13 @@ export const PillarCompassDiagram = React.memo<PillarCompassDiagramProps>(({
           cx="180"
           cy="130"
           r="22"
-          className="fill-[#121212] dark:fill-orchid"
+          className="fill-[#0C1834] dark:fill-orchid"
         />
         <text
           x="180"
           y="134"
           textAnchor="middle"
-          className="fill-[#E6FA72] dark:fill-[#0D0914] font-mono text-[11px] font-bold tracking-wider"
+          className="fill-[#45CE7E] dark:fill-[#071022] font-mono text-[11px] font-bold tracking-wider"
         >
           31D
         </text>
@@ -718,7 +718,7 @@ export const PillarCompassDiagram = React.memo<PillarCompassDiagramProps>(({
               'glass-pill absolute inline-flex w-max items-center gap-1 rounded-full px-2 py-1 text-[10px] font-semibold transition-colors xl:gap-1.5 xl:px-2.5 xl:text-[11px]',
               slot.isSide ? 'max-w-[46%]' : 'max-w-[85%]',
               isActive
-                ? 'border-[#121212] bg-[#E6FA72]/90 text-[#121212] dark:border-orchid dark:bg-orchid/90 dark:text-[#0D0914]'
+                ? 'border-[#0C1834] bg-[#45CE7E]/90 text-[#0C1834] dark:border-orchid dark:bg-orchid/90 dark:text-[#071022]'
                 : 'text-[var(--text-primary)]'
             )}
           >

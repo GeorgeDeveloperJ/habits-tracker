@@ -77,7 +77,7 @@ export default function Register() {
                   </p>
                   <h1 className="mt-2 text-4xl sm:text-[38px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
                     {t("Create")}{' '}
-                    <span className="inline-flex align-middle items-center justify-center rounded-full bg-complete px-3 py-1 text-[#121212] dark:bg-amber dark:text-[#0D0914]">
+                    <span className="inline-flex align-middle items-center justify-center rounded-full bg-complete px-3 py-1 text-[#0C1834] dark:bg-amber dark:text-[#071022]">
                       <Sparkles className="h-4 w-4 stroke-[2.4]" />
                     </span>{' '}
                     {t("workspace")}
@@ -178,7 +178,7 @@ export default function Register() {
                   <span className="text-[var(--text-secondary)]">{t("Already have an account?")}</span>
                   <Link
                     to="/login"
-                    className="inline-flex items-center rounded-full bg-[var(--bg-sand)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[#E6FA72] hover:text-[#121212] dark:hover:bg-orchid dark:hover:text-[#0D0914] transition-colors"
+                    className="inline-flex items-center rounded-full bg-[var(--bg-sand)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[#45CE7E] hover:text-[#0C1834] dark:hover:bg-orchid dark:hover:text-[#071022] transition-colors"
                   >
                     {t("Sign in")}
                   </Link>
