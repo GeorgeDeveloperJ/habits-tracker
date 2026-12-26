@@ -358,6 +358,12 @@ export default function Login() {
               <CheckCircle2 className="h-3.5 w-3.5 text-complete" />
               {t("8 Core Pillars")}
             </span>
+            <Link
+              to="/terms"
+              className="underline decoration-[var(--border-strong)] underline-offset-4 hover:text-[var(--text-primary)] transition-colors"
+            >
+              {t("Terms & Conditions")}
+            </Link>
           </div>
         </div>
       </div>

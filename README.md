@@ -79,8 +79,9 @@ npm run dev
 ```
 The application will be available at `http://localhost:5173`.
 
-## 📜 License
+## 📜 License & Legal
 This project is licensed under the MIT License - see the [LICENSE](docs/LICENSE) file for details.
+Use of the hosted Kraken Habits service and official clients is governed by the [Terms & Conditions](docs/TERMS.md).
 
 ## Installed apps
 

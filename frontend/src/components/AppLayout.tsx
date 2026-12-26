@@ -1,7 +1,7 @@
 import LanguageToggle from './LanguageToggle';
 import { useLanguage } from '../i18n/useLanguage';
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   ChevronLeft,
@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Scale,
   Sun,
   User,
   X,
@@ -186,6 +187,17 @@ export default function AppLayout() {
               )}
             </div>
 
+            <Link
+              to="/terms"
+              title={t("Terms & Conditions")}
+              className={`flex items-center gap-2 rounded-full text-xs font-medium text-white/65 hover:bg-white/[0.08] hover:text-white transition-colors ${
+                collapsed ? 'h-9 w-9 mx-auto justify-center' : 'w-full px-4 py-2'
+              }`}
+            >
+              <Scale className="h-3.5 w-3.5 shrink-0" />
+              {!collapsed && <span className="truncate">{t("Terms & Conditions")}</span>}
+            </Link>
+
             <button
               type="button"
               onClick={handleLogout}
@@ -296,6 +308,14 @@ export default function AppLayout() {
                   </NavLink>
                 );
               })}
+              <Link
+                to="/terms"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold text-white/75 hover:bg-white/10"
+              >
+                <Scale className="h-4 w-4" />
+                <span>{t("Terms & Conditions")}</span>
+              </Link>
               <div className="flex items-center justify-between pt-3 border-t border-white/10">
                 <span className="truncate text-xs text-white/70">{userEmail}</span>
                 <Button type="button" variant="danger" size="sm" onClick={handleLogout}>
