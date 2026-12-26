@@ -409,5 +409,13 @@ export const spanish = {
   "Enter your password to confirm": "Escribe tu contraseña para confirmar",
   "Delete account permanently": "Eliminar cuenta para siempre",
   "Incorrect password.": "Contraseña incorrecta.",
-  "Unable to delete your account.": "No se pudo eliminar tu cuenta."
+  "Unable to delete your account.": "No se pudo eliminar tu cuenta.",
+  "Terms & Conditions": "Términos y condiciones",
+  "Legal": "Legal",
+  "Loading terms…": "Cargando términos…",
+  "Back to Today": "Volver a hoy",
+  "Create account": "Crear cuenta",
+  "I agree to the": "Acepto los",
+  "Please accept the Terms & Conditions to create an account.": "Acepta los Términos y condiciones para crear una cuenta.",
+  "Legal terms navigation": "Navegación de términos legales"
 } as const;

@@ -12,6 +12,7 @@ const ForgotPassword = lazy(() => import('./components/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('./components/auth/ResetPassword'));
 const AnalyticsDashboard = lazy(() => import('./pages/AnalyticsDashboard'));
 const Account = lazy(() => import('./pages/Account'));
+const Terms = lazy(() => import('./pages/Terms'));
 
 function AnalyticsRoute() {
   const { t } = useLanguage();
@@ -31,6 +32,15 @@ function AccountRoute() {
   );
 }
 
+function TermsRoute() {
+  const { t } = useLanguage();
+  return (
+    <Suspense fallback={<p role="status" className="p-6 text-sm">{t('Loading terms…')}</p>}>
+      <Terms />
+    </Suspense>
+  );
+}
+
 function App() {
   const Router = import.meta.env.MODE === 'app' ? HashRouter : BrowserRouter;
   return (
@@ -42,6 +52,7 @@ function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/terms" element={<TermsRoute />} />
 
             <Route
               element={

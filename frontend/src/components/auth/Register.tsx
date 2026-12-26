@@ -15,6 +15,7 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [challenge, setChallenge] = useState<VerificationChallenge | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +43,10 @@ export default function Register() {
     }
     if (confirmPassword && password !== confirmPassword) {
       setError('Passwords do not match.');
+      return;
+    }
+    if (!acceptedTerms) {
+      setError('Please accept the Terms & Conditions to create an account.');
       return;
     }
 
@@ -142,6 +147,30 @@ export default function Register() {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder={t("Repeat your password")}
                     />
+                  </div>
+
+                  <div className="flex items-start gap-2.5 rounded-[18px] border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-3.5 py-3">
+                    <input
+                      id="register-accept-terms"
+                      name="acceptedTerms"
+                      type="checkbox"
+                      checked={acceptedTerms}
+                      onChange={(e) => setAcceptedTerms(e.target.checked)}
+                      required
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--border-strong)] accent-[#121212] dark:accent-[#B69ACC] cursor-pointer"
+                    />
+                    <label
+                      htmlFor="register-accept-terms"
+                      className="text-xs leading-relaxed text-[var(--text-secondary)] cursor-pointer"
+                    >
+                      {t("I agree to the")}{' '}
+                      <Link
+                        to="/terms"
+                        className="font-semibold text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 hover:opacity-80"
+                      >
+                        {t("Terms & Conditions")}
+                      </Link>
+                    </label>
                   </div>
 
                   {error && (
