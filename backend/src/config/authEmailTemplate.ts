@@ -55,10 +55,10 @@ export function renderAuthEmail(kind: EmailKind, appUrl: URL, credential: string
     const value = isReset ? resetUrl.href : credential;
     const safeValue = escapeHtml(value);
     const action = isReset
-        ? `<a href="${safeValue}" style="display:inline-block;background:#E6FA72;color:#121212;padding:14px 22px;border-radius:24px;font-weight:bold;text-decoration:none">${title}</a>`
-        : `<span style="display:inline-block;background:#E6FA72;color:#121212;padding:14px 20px;border-radius:14px;font:bold 30px/1.2 monospace;letter-spacing:4px">${safeValue}</span>`;
+        ? `<a href="${safeValue}" style="display:inline-block;background:#45CE7E;color:#0C1834;padding:14px 22px;border-radius:24px;font-weight:bold;text-decoration:none">${title}</a>`
+        : `<span style="display:inline-block;background:#45CE7E;color:#0C1834;padding:14px 20px;border-radius:14px;font:bold 30px/1.2 monospace;letter-spacing:4px">${safeValue}</span>`;
     const fallback = isReset
-        ? `<p style="font-size:12px;margin:18px 0 0">${locale.fallback}<br><a href="${safeValue}" style="color:#3B4028;word-break:break-all">${safeValue}</a></p>`
+        ? `<p style="font-size:12px;margin:18px 0 0">${locale.fallback}<br><a href="${safeValue}" style="color:#0C1834;word-break:break-all">${safeValue}</a></p>`
         : '';
 
     return {
@@ -67,18 +67,18 @@ export function renderAuthEmail(kind: EmailKind, appUrl: URL, credential: string
         html: `<!doctype html>
 <html lang="${language}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="margin:0;background:#EBE6DC;color:#121212;font:16px/1.55 Arial,sans-serif">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#EBE6DC">
+<body style="margin:0;background:#EAF2F5;color:#0C1834;font:16px/1.55 Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#EAF2F5">
 <tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#FFFFFF;border:1px solid #DBD6CB;border-radius:24px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background:#FFFFFF;border:1px solid #D3E0E8;border-radius:24px">
 <tr><td style="padding:28px">
 <p style="margin:0 0 22px;font-weight:bold"><img src="${logo}" alt="" width="28" height="28" style="vertical-align:middle;border-radius:7px;margin-right:8px">Kraken Habits</p>
 <h1 style="font-size:26px;line-height:1.2;margin:0 0 12px">${title}</h1>
-<p style="margin:0 0 22px;color:#5A5850">${instructions}</p>
+<p style="margin:0 0 22px;color:#445870">${instructions}</p>
 ${action}
-<p style="margin:16px 0 0;color:#5A5850;font-size:14px">${expiry}</p>
+<p style="margin:16px 0 0;color:#445870;font-size:14px">${expiry}</p>
 ${fallback}
-<p style="border-top:1px solid #EBE6DC;margin:24px 0 0;padding-top:14px;font-size:13px;color:#5A5850">${ignore}</p>
+<p style="border-top:1px solid #EAF2F5;margin:24px 0 0;padding-top:14px;font-size:13px;color:#445870">${ignore}</p>
 </td></tr></table></td></tr></table>
 </body></html>`
     };

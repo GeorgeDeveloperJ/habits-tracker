@@ -23,7 +23,7 @@ export const AvatarFallback = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'flex h-full w-full items-center justify-center rounded-full bg-[#E6FA72] text-xs font-bold text-[#121212] dark:bg-orchid/25 dark:text-orchid',
+      'flex h-full w-full items-center justify-center rounded-full bg-[#45CE7E] text-xs font-bold text-[#0C1834] dark:bg-orchid/25 dark:text-orchid',
       className
     )}
     {...props}

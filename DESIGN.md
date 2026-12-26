@@ -1,7 +1,7 @@
 # DESIGN.md — Proactive 31-Day Habit Tracker Design System
 
 > **System Identity**: **Dual-Mode Modular Bento & Hardware Telemetry System**  
-> **Core Philosophy**: *Plan Tonight. Execute Tomorrow.* Tactile, zero-shadow Bento modularity paired with hardware-inspired segmented telemetry across **8 Core Pillars**—supporting both **Light/Warm Stone** (default) and **Obsidian-Violet Dark** modes.
+> **Core Philosophy**: *Plan Tonight. Execute Tomorrow.* Tactile, zero-shadow Bento modularity paired with hardware-inspired segmented telemetry across **8 Core Pillars**—supporting both **Light/Ocean Mist** (default) and **Deep Kraken Navy Dark** modes aligned with the Kraken Habits icon palette.
 
 ---
 
@@ -13,8 +13,8 @@
 2. **Stadium Pills Everywhere (`rounded-full`)**:
    - Buttons, navigation tabs, status badges, chart bars, progress segments, input controls, and inline headline icon containers all use full stadium pill geometry (`9999px` radius).
 3. **High-Contrast Anchor Chrome**:
-   - Navigation is anchored by a stark, solid container—a floating vertical pill dock on desktop (`#121212` matte black in Light/Warm mode; `#171224` elevated plum with `1px solid rgba(255,255,255,0.06)` in Dark mode) paired with a recessed top pill bar (`rounded-full`) housing the Theme Toggle, live `Day XX / 31` telemetry pill, and session controls.
-   - Active navigation states use solid high-contrast stadium pills (`#E6FA72` Acid Lime in Light/Warm; `#B69ACC` Orchid / `#D4A968` Amber in Dark) rather than muted text shifts.
+   - Navigation is anchored by a stark, solid container—a floating vertical pill dock on desktop (`#0C1834` Kraken Ocean Navy in both Light mode and Dark mode, with `1px solid rgba(255,255,255,0.06)` in Dark mode) paired with a recessed top pill bar (`rounded-full`) housing the Theme Toggle, live `Day XX / 31` telemetry pill, and session controls.
+   - Active navigation states use solid high-contrast stadium pills (`#45CE7E` Kraken Emerald with `#0C1834` text in both modes) paired with `#8BE85E` Sprout Lime completion states and `#E7A038` Amber planning indicators.
 4. **Editorial & Utilitarian Typography**:
    - Oversized, tightly tracked geometric sans-serif headings and primary KPI numerals (`36px`–`48px`, `tracking-[-0.03em]`, `Plus Jakarta Sans`).
    - **Inline Icon Badges**: Main headings embed stadium-pill icon containers directly inline between words.
@@ -33,37 +33,38 @@
 
 Theme state is persisted via `useThemeStore` (`localStorage` key `'proactive31-theme'`, defaulting to `'light'`) and applied pre-paint via `.dark` on `<html>` alongside Tailwind v4 `@custom-variant dark (&:where(.dark, .dark *));`.
 
-### Light / Warm Mode (`:root`, Default)
+### Light / Ocean Mist Mode (`:root`, Default)
 
 | Token Role | Hex / Value | CSS Variable | Usage |
 | :--- | :--- | :--- | :--- |
-| **Canvas (Stone)** | `#F4F4F2` | `--bg-canvas` | Primary application backdrop |
-| **Canvas (Alabaster)** | `#EAE9E4` | `--bg-canvas-warm` | Recessed pill bars, subtle secondary canvas |
+| **Canvas (Ocean Mist)** | `#F2F6F8` | `--bg-canvas` | Primary application backdrop |
+| **Canvas (Cool Recessed)** | `#E6EEF2` | `--bg-canvas-warm` | Recessed pill bars, subtle secondary canvas |
 | **Card Surface** | `#FFFFFF` | `--bg-card` | Pure white Bento cards |
-| **Warm Sand Surface** | `#EBE6DC` | `--bg-sand` | Warm neutral Bento blocks, pillar tracks |
-| **Jet Contrast Surface** | `#121212` | `--bg-contrast` | Navigation pill dock, high-contrast gatekeeper/KPI blocks |
-| **Primary Accent (Acid Lime)** | `#E6FA72` | `--accent-primary` | Active nav pills, hero KPI surface fills, primary badges |
-| **Secondary Accent (Spring Green)** | `#5CE68A` | `--accent-secondary` | Completed states, unlocked gatekeeper, positive telemetry |
-| **Hairline Border** | `rgba(18, 18, 18, 0.08)` | `--border-hairline` | Subtle structural `1px` borders |
-| **Text Primary** | `#121212` | `--text-primary` | Headlines, KPI numerals, primary labels |
-| **Text Secondary** | `#5A5850` | `--text-secondary` | Supporting copy, descriptions |
-| **Text Muted** | `#8B887E` | `--text-muted` | Micro-labels, inactive tracks |
+| **Sea-Mist Surface** | `#EAF2F5` | `--bg-sand` | Cool neutral Bento blocks, pillar tracks |
+| **Navy Contrast Surface** | `#0C1834` | `--bg-contrast` | Navigation pill dock, high-contrast gatekeeper/KPI blocks |
+| **Primary Accent (Kraken Emerald)** | `#45CE7E` | `--accent-primary` | Active nav pills, hero KPI surface fills, primary badges |
+| **Completed Accent (Sprout Lime)** | `#8BE85E` | `--accent-complete` | Completed states, unlocked gatekeeper, positive telemetry |
+| **Plan Accent (Kraken Amber)** | `#E7A038` | `--accent-plan` | Tomorrow plan indicators, warm highlights |
+| **Hairline Border** | `rgba(12, 24, 52, 0.09)` | `--border-hairline` | Subtle structural `1px` borders |
+| **Text Primary** | `#0C1834` | `--text-primary` | Headlines, KPI numerals, primary labels |
+| **Text Secondary** | `#445870` | `--text-secondary` | Supporting copy, descriptions |
+| **Text Muted** | `#6B8098` | `--text-muted` | Micro-labels, inactive tracks |
 
 ### Dark Mode (`.dark`)
 
 | Token Role | Hex / Value | CSS Variable | Usage |
 | :--- | :--- | :--- | :--- |
-| **Canvas (Obsidian-Violet)** | `#0D0914` | `--bg-canvas` | Deep obsidian-violet backdrop |
-| **Card Surface (Plum)** | `#171224` | `--bg-card` | Elevated plum-tinted Bento cards & dock |
-| **Elevated Plum** | `#1E1730` | `--bg-sand` | Secondary Bento blocks & interactive inputs |
-| **Deep Contrast** | `#231B38` | `--bg-contrast` | Contrast KPI/gatekeeper surface |
-| **Primary Accent (Orchid Purple)** | `#B69ACC` | `--accent-primary` | Selected indicators, primary accents |
-| **Secondary Accent (Warm Amber)** | `#D4A968` | `--accent-secondary` | Warm amber highlights, proactive plans |
-| **Completed (Sage)** | `#AAB8AA` | `--accent-complete` | Completed actions, closed day states |
-| **Hairline Border** | `rgba(255, 255, 255, 0.06)` | `--border-hairline` | Ultra-thin low-opacity card dividers |
-| **Text Primary** | `#F7F5FF` | `--text-primary` | Headlines, KPI numerals, active descriptions |
-| **Text Secondary** | `#A99EC4` | `--text-secondary` | Supporting copy, pillar subtitles |
-| **Text Muted** | `#A093B6` | `--text-muted` | Micro-labels, empty hatched states |
+| **Canvas (Abyssal Navy)** | `#071022` | `--bg-canvas` | Deep abyssal navy backdrop |
+| **Card Surface (Kraken Navy)** | `#0C1834` | `--bg-card` | Kraken icon navy Bento cards & dock |
+| **Elevated Navy** | `#132448` | `--bg-sand` | Secondary Bento blocks & interactive inputs |
+| **Deep Contrast** | `#182D58` | `--bg-contrast` | Contrast KPI/gatekeeper surface |
+| **Primary Accent (Kraken Emerald)** | `#45CE7E` | `--accent-primary` | Selected indicators, primary accents |
+| **Secondary Accent (Kraken Amber)** | `#E7A038` | `--accent-secondary` | Warm amber highlights, proactive plans |
+| **Completed (Sprout Lime)** | `#8BE85E` | `--accent-complete` | Completed actions, closed day states |
+| **Hairline Border** | `rgba(255, 255, 255, 0.08)` | `--border-hairline` | Ultra-thin low-opacity card dividers |
+| **Text Primary** | `#F0F6FA` | `--text-primary` | Headlines, KPI numerals, active descriptions |
+| **Text Secondary** | `#9EB4CE` | `--text-secondary` | Supporting copy, pillar subtitles |
+| **Text Muted** | `#7F97B4` | `--text-muted` | Micro-labels, empty hatched states |
 
 ---
 
@@ -97,7 +98,7 @@ Theme state is persisted via `useThemeStore` (`localStorage` key `'proactive31-t
 ### Screen 2 — 31-Day Sprint Launchpad (`StartSprintScreen.tsx`)
 - **Asymmetrical Top Bento Row (`gap-4`)**:
   - `lg:col-span-8`: Editorial `40px` heading with inline stadium-pill icon badge + interactive 31-node `DotMatrixRibbon` preview.
-  - `lg:col-span-4`: High-contrast readiness block (`#121212` with `#E6FA72` accents in light; `#171224` with `#B69ACC`/`#D4A968` in dark) showing Sprint Window dates and `SegmentedBattery` (`plannedCount / 8`).
+  - `lg:col-span-4`: High-contrast readiness block (`#0C1834` with `#45CE7E`/`#8BE85E` accents in both light and dark modes) showing Sprint Window dates and `SegmentedBattery` (`plannedCount / 8`).
 - **Day 1 Kickoff Bento Grid**:
   - 8 Pillar Bento cards (`rounded-[24px]`) with `#kickoff-input-${category.id}`, stadium suggestion chips, one-click kit prefill, and stadium-pill `#launch-sprint-btn`.
 
@@ -108,5 +109,5 @@ Theme state is persisted via `useThemeStore` (`localStorage` key `'proactive31-t
   - Asymmetrical Bento header (`DotMatrixRibbon` 31-day inspector + `ConcentricRing` telemetry + high-contrast `SegmentedBattery` Close Today Gatekeeper `#close-today-btn`) above the **Unified 8-Pillar Bento Matrix** (`#today-input-${category.id}`, `#tomorrow-input-${category.id}`, inline edit/delete, Day 31 rollover).
 
 ### Screen 4 — Hardware Telemetry Analytics (`/analytics`, `AnalyticsDashboard.tsx`)
-- **Asymmetrical Bento KPI Cluster**: Accent-filled hero completion card (`#E6FA72` / `#5CE68A` or `#B69ACC`) with `48px` numeral + `ConcentricRing`, paired with white/sand/contrast KPI tiles and `SegmentedBattery` readiness.
+- **Asymmetrical Bento KPI Cluster**: Accent-filled hero completion card (`#45CE7E` Kraken Emerald) with `48px` numeral + `ConcentricRing`, paired with white/sea-mist/navy KPI tiles and `SegmentedBattery` readiness.
 - **Hardware Data Visualizations**: `CapsuleBarChart` for 31-Day Consistency Trend (dashed ghost tracks, internal indicator dots, diagonal hatch states) and 8-Pillar Balance, plus flat Bento breakdown table and activity stream.

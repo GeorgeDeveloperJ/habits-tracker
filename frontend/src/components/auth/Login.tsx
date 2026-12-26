@@ -45,11 +45,11 @@ export const AuthShowcasePanel = React.memo(function AuthShowcasePanel() {
       {/* Top Bento Manifesto Card */}
       <div className="flex flex-col justify-between rounded-[32px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-8">
         <div className="flex items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-3.5 py-1.5 dark:bg-[#1E1730]">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-3.5 py-1.5 dark:bg-[#132448]">
             <KrakenHabitsMark className="h-6 w-6 shrink-0" />
             <span className="text-xs font-bold tracking-tight">Kraken Habits</span>
           </div>
-          <span className="rounded-full bg-[#E6FA72] px-3 py-1 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.14em] text-[#121212] dark:bg-orchid/20 dark:text-orchid">
+          <span className="rounded-full bg-[#45CE7E] px-3 py-1 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.14em] text-[#0C1834] dark:bg-orchid/20 dark:text-orchid">
             {t("8-Pillar Progress")}
           </span>
         </div>
@@ -57,7 +57,7 @@ export const AuthShowcasePanel = React.memo(function AuthShowcasePanel() {
         <div className="mt-8">
           <h2 className="text-[42px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
             {t("Plan")}{' '}
-            <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#E6FA72] px-3.5 py-1 text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
+            <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#45CE7E] px-3.5 py-1 text-[#0C1834] dark:bg-orchid dark:text-[#071022]">
               <HorizonGlyph className="h-5 w-5" />
             </span>{' '}
             {t("Tonight.")}
@@ -85,13 +85,13 @@ export const AuthShowcasePanel = React.memo(function AuthShowcasePanel() {
         </div>
 
         {/* High-Contrast Hardware Telemetry Preview Block */}
-        <div className="min-w-0 xl:col-span-5 flex flex-col justify-between rounded-[28px] bg-[#121212] p-6 text-[#F4F4F2] dark:border dark:border-white/[0.06] dark:bg-[#171224] dark:text-[#F7F5FF]">
+        <div className="min-w-0 xl:col-span-5 flex flex-col justify-between rounded-[28px] bg-[#0C1834] p-6 text-[#F2F6F8] dark:border dark:border-white/[0.06] dark:bg-[#0C1834] dark:text-[#F0F6FA]">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="min-w-0 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55">
                 {t("Sprint Cadence")}
               </span>
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-complete px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#121212]">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-complete px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#0C1834]">
                 {t("DAY 07/31")}
               </span>
             </div>
@@ -236,7 +236,7 @@ export default function Login() {
                   </p>
                   <h1 className="mt-2 text-4xl sm:text-[40px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
                     {t("Welcome")}{' '}
-                    <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#E6FA72] px-3 py-1 text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
+                    <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#45CE7E] px-3 py-1 text-[#0C1834] dark:bg-orchid dark:text-[#071022]">
                       <Lock className="h-4 w-4 stroke-[2.4]" />
                     </span>{' '}
                     {t("back")}
@@ -249,7 +249,7 @@ export default function Login() {
                 {resetSuccess && (
                   <div
                     role="status"
-                    className="mb-5 flex items-center gap-2.5 rounded-[20px] border border-complete/50 bg-complete/20 px-4 py-3 text-xs font-semibold text-[#121212] dark:text-complete"
+                    className="mb-5 flex items-center gap-2.5 rounded-[20px] border border-complete/50 bg-complete/20 px-4 py-3 text-xs font-semibold text-[#0C1834] dark:text-complete"
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span>{t("Password updated successfully. You can now sign in.")}</span>
@@ -319,7 +319,7 @@ export default function Login() {
                     type="submit"
                     disabled={loading}
                     size="lg"
-                    className="w-full dark:bg-[#E8E2D8] dark:hover:bg-[#F3EEE6]"
+                    className="w-full dark:bg-orchid dark:hover:bg-orchid-hover"
                   >
                     {loading ? (
                       <>
@@ -339,7 +339,7 @@ export default function Login() {
                   <span className="text-[var(--text-secondary)]">{t("New to Kraken Habits?")}</span>
                   <Link
                     to="/register"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-sand)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[#E6FA72] hover:text-[#121212] dark:hover:bg-orchid dark:hover:text-[#0D0914] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-sand)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[#45CE7E] hover:text-[#0C1834] dark:hover:bg-orchid dark:hover:text-[#071022] transition-colors"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                     {t("Start a 31-day sprint")}

@@ -46,7 +46,7 @@ export const CloseDayCard: React.FC<CloseDayCardProps> = ({ writes }) => {
     todayPlannedCategoryIds.some((id) => !tomorrowPlannedCategoryIds.has(id));
 
   return (
-    <div className="min-w-0 xl:col-span-4 flex flex-col justify-between rounded-[28px] bg-[#121212] p-5 sm:p-6 text-[#F4F4F2] dark:border dark:border-white/[0.06] dark:bg-[#171224] dark:text-[#F7F5FF]">
+    <div className="min-w-0 xl:col-span-4 flex flex-col justify-between rounded-[28px] bg-[#0C1834] p-5 sm:p-6 text-[#F2F6F8] dark:border dark:border-white/[0.06] dark:bg-[#0C1834] dark:text-[#F0F6FA]">
       <div>
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60">
@@ -55,18 +55,18 @@ export const CloseDayCard: React.FC<CloseDayCardProps> = ({ writes }) => {
           {todayLog?.isClosed ? (
             <div className="flex flex-wrap items-center gap-1.5">
               {isTodayPerfect && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#E6FA72] px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#45CE7E] px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#0C1834] dark:bg-orchid dark:text-[#071022]">
                   <Sparkles className="h-3 w-3" /> {t('Perfect day')}
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 rounded-full bg-complete px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#121212]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-complete px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#0C1834]">
                 <Lock className="h-3 w-3" /> {t('CLOSED')}
               </span>
             </div>
           ) : (
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold ${
-                canCloseToday ? 'bg-complete text-[#121212]' : 'bg-amber text-[#121212]'
+                canCloseToday ? 'bg-complete text-[#0C1834]' : 'bg-amber text-[#0C1834]'
               }`}
             >
               {String(tomorrowPlannedCount).padStart(2, '0')} / {String(totalPillars).padStart(2, '0')}
