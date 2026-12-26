@@ -26,8 +26,8 @@ export const SprintFinisherSeal = React.memo<{ className?: string }>(({
       className={className}
       aria-hidden="true"
     >
-      <circle cx="40" cy="40" r="38" fill="#121212" />
-      <circle cx="40" cy="40" r="37" stroke="#5CE68A" strokeOpacity="0.45" strokeWidth="1.5" />
+      <circle cx="40" cy="40" r="38" fill="#0C1834" />
+      <circle cx="40" cy="40" r="37" stroke="#8BE85E" strokeOpacity="0.45" strokeWidth="1.5" />
       {SPRINT_FINISHER_TICKS.map((t, idx) => (
         <line
           key={idx}
@@ -35,17 +35,17 @@ export const SprintFinisherSeal = React.memo<{ className?: string }>(({
           y1={t.y1}
           x2={t.x2}
           y2={t.y2}
-          stroke={idx % 4 === 0 ? '#E6FA72' : '#5CE68A'}
+          stroke={idx % 4 === 0 ? '#45CE7E' : '#8BE85E'}
           strokeWidth={idx % 4 === 0 ? '2' : '1.4'}
           strokeLinecap="round"
         />
       ))}
-      <circle cx="40" cy="40" r="24" fill="#1E1730" stroke="#5CE68A" strokeWidth="1.75" />
+      <circle cx="40" cy="40" r="24" fill="#132448" stroke="#8BE85E" strokeWidth="1.75" />
       <text
         x="40"
         y="43"
         textAnchor="middle"
-        fill="#E6FA72"
+        fill="#45CE7E"
         fontFamily="var(--font-mono, monospace)"
         fontSize="15"
         fontWeight="800"
@@ -57,7 +57,7 @@ export const SprintFinisherSeal = React.memo<{ className?: string }>(({
         x="40"
         y="53"
         textAnchor="middle"
-        fill="#5CE68A"
+        fill="#8BE85E"
         fontFamily="var(--font-mono, monospace)"
         fontSize="6.5"
         fontWeight="700"
@@ -92,10 +92,10 @@ interface MilestoneDef {
 }
 
 const ACCENT_CLASSES: Record<MilestoneDef['accent'], string> = {
-  lime: 'bg-[#E6FA72] text-[#121212] border-[#121212]/15 dark:bg-orchid dark:text-[#0D0914] dark:border-orchid',
-  emerald: 'bg-complete text-[#121212] border-complete',
-  orchid: 'bg-[#121212] text-[#E6FA72] border-[#121212] dark:bg-orchid dark:text-[#0D0914] dark:border-orchid',
-  amber: 'bg-amber text-[#121212] border-amber',
+  lime: 'bg-[#45CE7E] text-[#0C1834] border-[#0C1834]/15 dark:bg-orchid dark:text-[#071022] dark:border-orchid',
+  emerald: 'bg-complete text-[#0C1834] border-complete',
+  orchid: 'bg-[#0C1834] text-[#45CE7E] border-[#0C1834] dark:bg-orchid dark:text-[#071022] dark:border-orchid',
+  amber: 'bg-amber text-[#0C1834] border-amber',
 };
 
 export const SprintMilestonesCard = React.memo<{
@@ -289,7 +289,7 @@ export const SprintMilestonesCard = React.memo<{
             className={cn(
               'flex flex-col justify-between rounded-[22px] border p-4 transition-colors',
               badge.unlocked
-                ? 'border-[var(--border-strong)] bg-[var(--bg-sand)]/55 dark:bg-[#1E1730]'
+                ? 'border-[var(--border-strong)] bg-[var(--bg-sand)]/55 dark:bg-[#132448]'
                 : 'border-dashed border-[var(--border-strong)] bg-hatch-fine opacity-70'
             )}
           >
@@ -308,7 +308,7 @@ export const SprintMilestonesCard = React.memo<{
                 className={cn(
                   'rounded-full px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold tracking-[0.1em]',
                   badge.unlocked
-                    ? 'bg-[#121212] text-[#E6FA72] dark:bg-orchid dark:text-[#0D0914]'
+                    ? 'bg-[#0C1834] text-[#45CE7E] dark:bg-orchid dark:text-[#071022]'
                     : 'border border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-muted)]'
                 )}
               >

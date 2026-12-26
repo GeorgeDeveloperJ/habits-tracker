@@ -74,7 +74,7 @@ export default function ForgotPassword() {
               </p>
               <h1 className="mt-2 text-3xl sm:text-[38px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
                 {t("Recover")}{' '}
-                <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#E6FA72] px-3 py-1 text-[#121212] dark:bg-amber dark:text-[#0D0914]">
+                <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#45CE7E] px-3 py-1 text-[#0C1834] dark:bg-amber dark:text-[#071022]">
                   <KeyRound className="h-4 w-4 stroke-[2.4]" />
                 </span>{' '}
                 {t("access")}
@@ -91,7 +91,7 @@ export default function ForgotPassword() {
                   className="rounded-[22px] border border-complete/45 bg-complete/15 p-4 text-sm text-[var(--text-primary)]"
                 >
                   <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#121212] dark:text-complete" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0C1834] dark:text-complete" />
                     <div>
                       <p className="font-semibold">{t("Reset instructions generated")}</p>
                       <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -186,7 +186,7 @@ export default function ForgotPassword() {
               </Link>
               <Link
                 to="/reset-password"
-                className="inline-flex items-center rounded-full bg-[var(--bg-sand)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[#E6FA72] hover:text-[#121212] dark:hover:bg-orchid dark:hover:text-[#0D0914] transition-colors"
+                className="inline-flex items-center rounded-full bg-[var(--bg-sand)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[#45CE7E] hover:text-[#0C1834] dark:hover:bg-orchid dark:hover:text-[#071022] transition-colors"
               >
                 {t("Have a token?")}
               </Link>

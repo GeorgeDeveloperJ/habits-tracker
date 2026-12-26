@@ -103,7 +103,7 @@ const StartSprintScreen: React.FC = () => {
             </p>
             <h1 className="mt-2.5 text-4xl sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
               {t("Commit to Your")}{' '}
-              <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#E6FA72] px-3.5 py-1 text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
+              <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#45CE7E] px-3.5 py-1 text-[#0C1834] dark:bg-orchid dark:text-[#071022]">
                 <SprintLaunchGlyph className="h-5 w-5" />
               </span>{' '}
               {t("31-Day Sprint")}
@@ -127,14 +127,14 @@ const StartSprintScreen: React.FC = () => {
         </div>
 
         {/* Right High-Contrast Readiness Card (xl:col-span-4) */}
-        <div className="min-w-0 xl:col-span-4 flex flex-col justify-between rounded-[32px] bg-[#121212] p-5 sm:p-7 text-[#F4F4F2] dark:border dark:border-white/[0.06] dark:bg-[#171224] dark:text-[#F7F5FF]">
+        <div className="min-w-0 xl:col-span-4 flex flex-col justify-between rounded-[32px] bg-[#0C1834] p-5 sm:p-7 text-[#F2F6F8] dark:border dark:border-white/[0.06] dark:bg-[#0C1834] dark:text-[#F0F6FA]">
           <div>
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60">
-                <Calendar className="h-3.5 w-3.5 text-[#E6FA72] dark:text-orchid" />
+                <Calendar className="h-3.5 w-3.5 text-[#45CE7E] dark:text-orchid" />
                 {t("Sprint Window")}
               </span>
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-complete px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#121212]">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-complete px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#0C1834]">
                 {t("31 DAYS")}
               </span>
             </div>
@@ -144,7 +144,7 @@ const StartSprintScreen: React.FC = () => {
             </p>
 
             <div className="mt-6 flex items-baseline gap-2">
-              <span className="font-mono-tabular text-[48px] font-semibold leading-none tracking-[-0.04em] text-[#E6FA72] dark:text-orchid">
+              <span className="font-mono-tabular text-[48px] font-semibold leading-none tracking-[-0.04em] text-[#45CE7E] dark:text-orchid">
                 {String(plannedCount).padStart(2, '0')}
               </span>
               <span className="font-mono-tabular text-lg font-medium text-white/50">
@@ -203,8 +203,8 @@ const StartSprintScreen: React.FC = () => {
                 key={category.id}
                 className={`rounded-[24px] border p-5 transition-colors ${
                   isQueued
-                    ? 'border-[#121212]/25 bg-[#E6FA72]/20 dark:border-orchid/40 dark:bg-[#1E1730]'
-                    : 'border-[var(--border-hairline)] bg-[var(--bg-sand)]/50 dark:bg-[#120D1D]'
+                    ? 'border-[#0C1834]/25 bg-[#45CE7E]/20 dark:border-orchid/40 dark:bg-[#132448]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-sand)]/50 dark:bg-[#091326]'
                 }`}
               >
                 <div className="mb-3 flex items-center justify-between gap-2">
@@ -212,7 +212,7 @@ const StartSprintScreen: React.FC = () => {
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
                         isQueued
-                          ? 'bg-[#121212] text-[#E6FA72] dark:bg-orchid dark:text-[#0D0914]'
+                          ? 'bg-[#0C1834] text-[#45CE7E] dark:bg-orchid dark:text-[#071022]'
                           : 'bg-[var(--bg-card)] text-[var(--text-primary)] border border-[var(--border-hairline)]'
                       }`}
                     >
@@ -228,7 +228,7 @@ const StartSprintScreen: React.FC = () => {
                     </div>
                   </div>
                   {isQueued && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-complete px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#121212]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-complete px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#0C1834]">
                       <Check className="h-3 w-3 stroke-[2.5]" />
                       {t("READY")}
                     </span>
@@ -255,7 +255,7 @@ const StartSprintScreen: React.FC = () => {
                         onClick={() => handleChipClick(category.id, label)}
                         className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                           selected
-                            ? 'border-[#121212] bg-[#121212] text-[#E6FA72] dark:border-orchid dark:bg-orchid dark:text-[#0D0914]'
+                            ? 'border-[#0C1834] bg-[#0C1834] text-[#45CE7E] dark:border-orchid dark:bg-orchid dark:text-[#071022]'
                             : 'border-[var(--border-hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                         }`}
                       >

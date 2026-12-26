@@ -15,7 +15,7 @@ export default function Tracker() {
   if (loading) {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center rounded-[32px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-8 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#121212] text-[#E6FA72] dark:bg-orchid dark:text-[#0D0914]">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0C1834] text-[#45CE7E] dark:bg-orchid dark:text-[#071022]">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
         <p className="mt-4 font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">

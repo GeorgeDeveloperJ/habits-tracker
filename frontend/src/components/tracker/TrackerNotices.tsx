@@ -67,7 +67,7 @@ export const TrackerFeedback: React.FC<TrackerFeedbackProps> = ({ feedback, onDi
       role="status"
       className={`flex items-center justify-between gap-3 rounded-[24px] border px-4 py-3 text-sm font-medium ${
         feedback.type === 'success'
-          ? 'border-complete/50 bg-complete/15 text-[#121212] dark:border-complete/35 dark:bg-complete/15 dark:text-complete'
+          ? 'border-complete/50 bg-complete/15 text-[#0C1834] dark:border-complete/35 dark:bg-complete/15 dark:text-complete'
           : 'border-[#DC2626]/35 bg-[#DC2626]/10 text-[#DC2626] dark:border-[#F87171]/35 dark:bg-[#F87171]/15 dark:text-[#F87171]'
       }`}
     >

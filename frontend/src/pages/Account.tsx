@@ -145,7 +145,7 @@ export default function Account() {
                   readOnly
                   value={csvText}
                   aria-label={t('Export your data')}
-                  className="h-48 w-full resize-y rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] p-3 font-mono-tabular text-xs text-[var(--text-primary)] focus-visible:outline-none focus-visible:border-[#121212] dark:bg-[#120D1D] dark:focus-visible:border-orchid"
+                  className="h-48 w-full resize-y rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] p-3 font-mono-tabular text-xs text-[var(--text-primary)] focus-visible:outline-none focus-visible:border-[#0C1834] dark:bg-[#091326] dark:focus-visible:border-orchid"
                 />
                 <div className="flex flex-wrap items-center gap-3">
                   <Button

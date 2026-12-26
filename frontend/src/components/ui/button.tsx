@@ -7,7 +7,7 @@ const buttonVariantClasses: Record<
   string
 > = {
   default:
-    'bg-[#121212] text-[#F4F4F2] hover:bg-[#262624] dark:bg-orchid dark:text-[#0D0914] dark:hover:bg-orchid-hover',
+    'bg-[#0C1834] text-[#F2F6F8] hover:bg-[#162A56] dark:bg-orchid dark:text-[#071022] dark:hover:bg-orchid-hover',
   secondary:
     'bg-[var(--bg-sand)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)]',
   outline:
@@ -15,9 +15,9 @@ const buttonVariantClasses: Record<
   ghost:
     'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-sand)] hover:text-[var(--text-primary)]',
   emerald:
-    'bg-complete text-[#121212] font-semibold hover:bg-complete-hover dark:text-[#0D0914]',
+    'bg-complete text-[#0C1834] font-semibold hover:bg-complete-hover dark:text-[#071022]',
   lime:
-    'bg-[#E6FA72] text-[#121212] font-semibold hover:bg-[#DDF553] dark:bg-amber dark:text-[#0D0914]',
+    'bg-[#45CE7E] text-[#0C1834] font-semibold hover:bg-[#37B96E] dark:bg-amber dark:text-[#071022]',
   danger:
     'bg-[#DC2626]/10 text-[#DC2626] border border-[#DC2626]/25 hover:bg-[#DC2626]/20 dark:bg-[#F87171]/15 dark:text-[#F87171] dark:border-[#F87171]/30',
 };
@@ -50,7 +50,7 @@ function buttonVariants({
   className?: string;
 } = {}) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-full text-center font-semibold leading-snug transition-colors [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] dark:focus-visible:ring-orchid disabled:pointer-events-none disabled:opacity-45 cursor-pointer',
+    'inline-flex items-center justify-center gap-2 rounded-full text-center font-semibold leading-snug transition-colors [&_svg]:shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C1834] dark:focus-visible:ring-orchid disabled:pointer-events-none disabled:opacity-45 cursor-pointer',
     buttonVariantClasses[variant],
     buttonSizeClasses[size],
     className

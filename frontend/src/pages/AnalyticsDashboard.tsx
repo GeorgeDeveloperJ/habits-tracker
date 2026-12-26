@@ -184,7 +184,7 @@ export default function AnalyticsDashboard() {
   if (loading || (!activeCycle && !history && historyRequest)) {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center rounded-[32px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-8 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#121212] text-[#E6FA72] dark:bg-orchid dark:text-[#0D0914]">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#0C1834] text-[#45CE7E] dark:bg-orchid dark:text-[#071022]">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
         <p className="mt-4 font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
@@ -204,7 +204,7 @@ export default function AnalyticsDashboard() {
   ) {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center rounded-[32px] border border-[var(--border-hairline)] bg-[var(--bg-card)] p-8 text-center">
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#E6FA72] text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#45CE7E] text-[#0C1834] dark:bg-orchid dark:text-[#071022]">
           <Rocket className="h-6 w-6" />
         </div>
         <p className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
@@ -245,7 +245,7 @@ export default function AnalyticsDashboard() {
           </p>
           <h1 className="mt-2 text-4xl sm:text-[44px] font-semibold tracking-[-0.03em] leading-[1.06] text-[var(--text-primary)]">
             {t("Progress")}{' '}
-            <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#E6FA72] px-3.5 py-1 text-[#121212] dark:bg-orchid dark:text-[#0D0914]">
+            <span className="inline-flex align-middle items-center justify-center rounded-full bg-[#45CE7E] px-3.5 py-1 text-[#0C1834] dark:bg-orchid dark:text-[#071022]">
               <BarChart3 className="h-5 w-5 stroke-[2.3]" />
             </span>{' '}
             {t("Stats")}
@@ -266,7 +266,7 @@ export default function AnalyticsDashboard() {
               aria-label={t("Select sprint cycle")}
               value={selectedCycleId}
               onChange={(e) => setSelectedCycleId(e.target.value)}
-              className="h-9 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 font-mono-tabular text-xs font-semibold text-[var(--text-primary)] focus:border-[#121212] focus:outline-none dark:focus:border-orchid"
+              className="h-9 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-card)] px-4 font-mono-tabular text-xs font-semibold text-[var(--text-primary)] focus:border-[#0C1834] focus:outline-none dark:focus:border-orchid"
             >
               {activeCycle && <option value="current">{t("Current Active Sprint")}</option>}
               {cycleHistory.map((c) => (
@@ -341,7 +341,7 @@ export default function AnalyticsDashboard() {
                   <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                     {t("Actions Completed")}
                   </span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-complete text-[#121212]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-complete text-[#0C1834]">
                     <CheckCircle2 className="h-4 w-4" />
                   </span>
                 </div>
@@ -364,7 +364,7 @@ export default function AnalyticsDashboard() {
                   <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                     {t("Sprint & Streak")}
                   </span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#121212] text-amber dark:bg-[#0D0914]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0C1834] text-amber dark:bg-[#071022]">
                     <Flame className="h-4 w-4" />
                   </span>
                 </div>
@@ -373,7 +373,7 @@ export default function AnalyticsDashboard() {
                     {t("Day")} {String(stats?.currentDayNumber ?? 1).padStart(2, '0')}
                     <span className="text-lg font-medium text-[var(--text-muted)]"> / 31</span>
                   </p>
-                  <p className="mt-1.5 font-mono-tabular text-xs font-semibold text-[#D98200] dark:text-amber">
+                  <p className="mt-1.5 font-mono-tabular text-xs font-semibold text-[#B86E08] dark:text-amber">
                     {t('{0}d current · {1}d best', stats?.currentStreak ?? 0, stats?.bestStreak ?? 0)}
                   </p>
                 </div>
@@ -443,7 +443,7 @@ export default function AnalyticsDashboard() {
                     onClick={() => setBalanceView('capsules')}
                     className={`rounded-full px-3 py-1 font-mono-tabular text-[11px] font-semibold transition-colors cursor-pointer ${
                       balanceView === 'capsules'
-                        ? 'bg-[#121212] text-[#E6FA72] dark:bg-orchid dark:text-[#0D0914]'
+                        ? 'bg-[#0C1834] text-[#45CE7E] dark:bg-orchid dark:text-[#071022]'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
@@ -454,7 +454,7 @@ export default function AnalyticsDashboard() {
                     onClick={() => setBalanceView('matrix')}
                     className={`rounded-full px-3 py-1 font-mono-tabular text-[11px] font-semibold transition-colors cursor-pointer ${
                       balanceView === 'matrix'
-                        ? 'bg-[#121212] text-[#E6FA72] dark:bg-orchid dark:text-[#0D0914]'
+                        ? 'bg-[#0C1834] text-[#45CE7E] dark:bg-orchid dark:text-[#071022]'
                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
@@ -522,13 +522,13 @@ export default function AnalyticsDashboard() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#120D1D]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#091326]">
                     <span className="h-2 w-2 rounded-full bg-complete" /> {t("Closed")}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#120D1D]">
-                    <span className="h-2 w-2 rounded-full bg-[#E6FA72] dark:bg-orchid" /> {t("Today")}
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#091326]">
+                    <span className="h-2 w-2 rounded-full bg-[#45CE7E] dark:bg-orchid" /> {t("Today")}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#120D1D]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)] px-2.5 py-1 dark:bg-[#091326]">
                     <span className="h-2 w-2 rounded-full bg-amber" /> {t("Tomorrow")}
                   </span>
                 </div>
@@ -589,22 +589,22 @@ export default function AnalyticsDashboard() {
                             <TableCell className="text-right font-mono-tabular text-[var(--text-secondary)]">
                               {pillar.plannedCount}
                             </TableCell>
-                            <TableCell className="text-right font-mono-tabular font-semibold text-[#15803D] dark:text-complete">
+                            <TableCell className="text-right font-mono-tabular font-semibold text-[#187A45] dark:text-complete">
                               {pillar.completedCount}
                             </TableCell>
                             <TableCell className="text-right font-mono-tabular text-[var(--text-secondary)]">
                               {pillar.skippedCount}
                             </TableCell>
-                            <TableCell className="text-right font-mono-tabular font-semibold text-[#D98200] dark:text-amber">
+                            <TableCell className="text-right font-mono-tabular font-semibold text-[#B86E08] dark:text-amber">
                               {pillar.currentStreak}d
                             </TableCell>
                             <TableCell className="text-right font-mono-tabular font-semibold">
                               <span
                                 className={`inline-flex rounded-full px-2.5 py-0.5 text-xs ${
                                   pillar.completionRate >= 75
-                                    ? 'bg-complete text-[#121212]'
+                                    ? 'bg-complete text-[#0C1834]'
                                     : pillar.completionRate >= 40
-                                    ? 'bg-[#E6FA72] text-[#121212] dark:bg-orchid dark:text-[#0D0914]'
+                                    ? 'bg-[#45CE7E] text-[#0C1834] dark:bg-orchid dark:text-[#071022]'
                                     : 'bg-[var(--bg-sand)] text-[var(--text-secondary)]'
                                 }`}
                               >
@@ -634,13 +634,13 @@ export default function AnalyticsDashboard() {
                   recentActivity.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-start gap-3 rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-sand)]/55 p-3.5 dark:bg-[#120D1D]"
+                      className="flex items-start gap-3 rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-sand)]/55 p-3.5 dark:bg-[#091326]"
                     >
                       <div
                         className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
                           item.isCompleted
-                            ? 'bg-complete text-[#121212]'
-                            : 'bg-amber/25 text-[#9A5B00] dark:text-amber'
+                            ? 'bg-complete text-[#0C1834]'
+                            : 'bg-amber/25 text-[#915400] dark:text-amber'
                         }`}
                       >
                         {item.isCompleted ? (

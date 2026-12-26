@@ -79,7 +79,7 @@ export const FinishYesterday: React.FC<FinishYesterdayProps> = ({ yesterdayLog, 
                     className={`flex items-center gap-3 rounded-[20px] border px-3.5 py-2.5 transition-colors ${
                       action.isCompleted
                         ? 'border-complete/50 bg-complete/15 dark:border-complete/35 dark:bg-complete/10'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)]/70 dark:bg-[#120D1D]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-canvas-warm)]/70 dark:bg-[#091326]'
                     }`}
                   >
                     <button
@@ -90,8 +90,8 @@ export const FinishYesterday: React.FC<FinishYesterdayProps> = ({ yesterdayLog, 
                       aria-pressed={action.isCompleted}
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
                         action.isCompleted
-                          ? 'border-complete bg-complete text-[#121212]'
-                          : 'border-[var(--border-strong)] bg-[var(--bg-card)] hover:border-[#121212] dark:hover:border-orchid'
+                          ? 'border-complete bg-complete text-[#0C1834]'
+                          : 'border-[var(--border-strong)] bg-[var(--bg-card)] hover:border-[#0C1834] dark:hover:border-orchid'
                       }`}
                     >
                       {action.isCompleted && <Check className="h-3.5 w-3.5 stroke-[3]" />}
@@ -122,7 +122,7 @@ export const FinishYesterday: React.FC<FinishYesterdayProps> = ({ yesterdayLog, 
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             {remainingForToday > 0 ? (
-              <p className="text-xs font-medium text-[#9A5B00] dark:text-amber">
+              <p className="text-xs font-medium text-[#915400] dark:text-amber">
                 {t('Plan {0} more for today to close yesterday', remainingForToday)}
               </p>
             ) : (
