@@ -1,0 +1,40 @@
+name: kraken-habits-home
+
+services:
+  db:
+    image: postgres:${HABITS_PG_MAJOR:?Set the PostgreSQL major version}-alpine
+    restart: unless-stopped
+    env_file:
+      - path: ./.env.home-postgres
+        format: raw
+    environment:
+      POSTGRES_USER: habits_admin
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:${HABITS_PG_VOLUME_PATH:?Set the PostgreSQL volume path}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U habits_admin -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    image: habits-api:${HABITS_RELEASE:?Set HABITS_RELEASE to the deployed commit SHA}
+    build:
+      context: ./backend
+      target: production
+    restart: unless-stopped
+    env_file:
+      - path: ./.env.home-api
+        format: raw
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${HABITS_API_HOST_PORT:-13000}:3000"
+
+volumes:
+  postgres_data:
